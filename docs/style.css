@@ -57,3 +57,8 @@ aside{display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:cal
 .ctext{font-size:20px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .tok{transition:transform .5s ease;pointer-events:none}
 .tok text{font-size:20px;text-anchor:middle;dominant-baseline:central}
+
+.heroes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.hero{font-size:26px;padding:2px 8px;background:#3d3470;border:3px solid transparent;border-radius:10px}
+button.hero.sel{border-color:#f5c542;background:#6b5fb3}
+button.hero:disabled{opacity:.25;cursor:not-allowed}

@@ -1,7 +1,10 @@
 (function () {
 'use strict';
 const $ = s => document.querySelector(s);
-const HEROES = [['🧙', '#a78bfa'], ['🧝', '#4ade80'], ['🤴', '#60a5fa'], ['🥷', '#f87171']];
+const HEROES = [['🧙', '#a78bfa'], ['🧝', '#4ade80'], ['🤴', '#60a5fa'], ['🥷', '#f87171'],
+  ['🦸', '#fb923c'], ['🧛', '#e879f9'], ['🐱', '#facc15'], ['🦊', '#2dd4bf']];
+function freeHero() { for (let i = 0; i < HEROES.length; i++) if (!lobby.some(p => p.hero === i)) return i; return 0; }
+function addToLobby(name, owner) { lobby.push({ name, owner, hero: freeHero() }); }
 const PREFIX = 'tlsm-';
 const net = { role: null, peer: null, conns: [], hostConn: null, me: null, code: '' };
 let lobby = [];
@@ -40,7 +43,7 @@ $('#create').onclick = () => {
     const code = rnd(4), peer = new Peer(PREFIX + code);
     peer.on('open', () => {
       net.peer = peer; net.code = code;
-      lobby = names.map(n => ({ name: n, owner: 'host' }));
+      lobby = []; names.forEach(n => addToLobby(n, 'host'));
       peer.on('connection', c => {
         c.on('data', m => hostMsg(c, m));
         c.on('close', () => hostLeft(c));
@@ -67,11 +70,20 @@ function hostMsg(c, m) {
     }
     const names = (m.names || []).slice(0, 3).map(n => String(n).slice(0, 12));
     if (!names.length || lobby.length + names.length > 4) return sendTo(c, { k: 'err', m: 'В комнате нет места (максимум 4 игрока)' });
-    lobby = lobby.filter(p => p.owner !== owner).concat(names.map(n => ({ name: n, owner })));
+    lobby = lobby.filter(p => p.owner !== owner); names.forEach(n => addToLobby(n, owner));
     broadcastLobby();
+  } else if (m.k === 'hero') {
+    setHero(c.peer, m.idx, m.hero);
   } else if (m.k === 'act') {
     hostAct(c.peer, m.a);
   }
+}
+function setHero(owner, idx, hero) {
+  if (state) return;
+  const p = lobby[idx];
+  if (!p || !(p.owner === owner || (owner === 'host' && p.owner === 'bot'))) return;
+  if (!(hero >= 0 && hero < HEROES.length) || lobby.some(q => q.hero === hero)) return;
+  p.hero = hero; broadcastLobby();
 }
 function hostLeft(c) {
   net.conns = net.conns.filter(x => x !== c);
@@ -85,7 +97,7 @@ function hostAct(owner, a) {
   broadcast();
 }
 function startGame() {
-  const list = lobby.map((p, i) => ({ name: p.name, owner: p.owner, emoji: HEROES[i][0], color: HEROES[i][1] }));
+  const list = lobby.map((p, i) => ({ name: p.name, owner: p.owner, emoji: HEROES[p.hero][0], color: HEROES[p.hero][1] }));
   state = Engine.newGame(list, +$('#goal').value);
   broadcast();
 }
@@ -148,10 +160,24 @@ function renderLobby() {
   const ul = $('#lobbyList'); ul.innerHTML = '';
   lobby.forEach((p, i) => {
     const li = document.createElement('li');
-    li.textContent = HEROES[i][0] + ' ' + p.name + (p.owner === 'bot' ? ' 🤖 (компьютер)' : p.owner === net.me ? ' (этот компьютер)' : '');
+    li.textContent = HEROES[p.hero][0] + ' ' + p.name + (p.owner === 'bot' ? ' 🤖 (компьютер)' : p.owner === net.me ? ' (этот компьютер)' : '');
     if (p.owner === 'bot' && net.role === 'host') {
       const x = document.createElement('button'); x.textContent = '✖'; x.className = 'alt'; x.style.cssText = 'float:right;padding:2px 10px;font-size:14px';
       x.onclick = () => { lobby.splice(i, 1); broadcastLobby(); }; li.appendChild(x);
+    }
+    if (p.owner === net.me || (net.role === 'host' && p.owner === 'bot')) {
+      const row = document.createElement('div'); row.className = 'heroes';
+      HEROES.forEach((h, hi) => {
+        const b = document.createElement('button');
+        b.textContent = h[0]; b.className = 'hero' + (hi === p.hero ? ' sel' : '');
+        b.disabled = hi !== p.hero && lobby.some(q => q.hero === hi);
+        b.onclick = () => {
+          if (net.role === 'host') setHero(p.owner === 'bot' ? 'host' : 'host', i, hi);
+          else if (net.hostConn) net.hostConn.send({ k: 'hero', idx: i, hero: hi });
+        };
+        row.appendChild(b);
+      });
+      li.appendChild(row);
     }
     ul.appendChild(li);
   });
@@ -162,7 +188,7 @@ function renderLobby() {
 $('#addBot').onclick = () => {
   if (lobby.length >= 4) return;
   const used = lobby.filter(p => p.owner === 'bot').length;
-  lobby.push({ name: BOT_NAMES[used % 3], owner: 'bot' }); broadcastLobby();
+  addToLobby(BOT_NAMES[used % 3], 'bot'); broadcastLobby();
 };
 $('#start').onclick = () => { if (lobby.length >= 2) startGame(); };
 
