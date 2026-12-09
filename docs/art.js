@@ -101,5 +101,5 @@ function wrap(file, svg, size) {
 }
 function card(c, size) { const a = CARDS[c.name] || ['meadow', []]; return wrap(CARD_FILES[c.name] || 'x', scene(a[0], c.emoji, a[1], '100%'), size); }
 function hero(i, size) { const h = HEROES[i]; return wrap(HERO_FILES[i], scene(h.theme, root.HERO_EMOJI[i], h.extra, '100%'), size); }
-root.Art = { card, hero, HEROES, TEXT, EFFECT };
+root.Art = { card, hero, HEROES, TEXT, EFFECT, FILES: HERO_FILES };
 })(window);

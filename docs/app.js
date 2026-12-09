@@ -299,22 +299,20 @@ function buildBoard() {
   for (let n = 0; n < 28; n++) {
     const [x, y] = posOf(n), t = Engine.cellType(n), g = el('g', {}, svg);
     const tower = n === 27;
-    const c = el(tower ? 'circle' : 'circle', { cx: x, cy: y, r: tower ? 55 : (n >= 24 ? 21 : 23), class: 'cell ' + t + (n === 0 ? ' gate' : ''), 'data-n': n }, g);
-    c.style.fill = tower ? '#d9c6ff' : '';
-    const tx = el('text', { x, y, class: 'ctext' }, g);
-    tx.textContent = tower ? '🏰' : (n === 0 ? '🔑' : ICON[t]);
-    if (tower) tx.style.fontSize = '56px';
+    const rr = tower ? 58 : (n >= 24 ? 21 : 24), ico = tower ? 'i_tower' : (n === 0 ? 'i_gate' : { card: 'i_card', shop: 'i_shop', clinic: 'i_clinic', start: 'i_start' }[t]);
+    const im = el('image', { href: 'art/ic/' + ico + '.png', x: x - rr * 1.12, y: y - rr * 1.12, width: rr * 2.24, height: rr * 2.24 }, g);
+    im.style.pointerEvents = 'none';
+    const c = el('circle', { cx: x, cy: y, r: rr, class: 'cell ' + t, 'data-n': n }, g);
     c.addEventListener('click', () => {
       if (c.classList.contains('hl')) dispatch({ t: 'move', dest: n });
     });
   }
-  const dk = el('g', { id: 'deck', transform: 'translate(18,560)' }, svg);
-  for (let i = 3; i >= 0; i--) {
-    el('rect', { x: i * 3, y: -i * 3, width: 84, height: 118, rx: 10, fill: i === 0 ? '#5b3fa6' : '#4a3390', stroke: '#f5c542', 'stroke-width': 3 }, dk);
-  }
-  el('rect', { x: 8, y: 8, width: 68, height: 102, rx: 6, fill: 'none', stroke: '#f5c542', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, dk);
-  const dt = el('text', { x: 42, y: 52, class: 'ctext' }, dk); dt.textContent = '🎴'; dt.style.fontSize = '44px';
-  const dl = el('text', { x: 42, y: 96, class: 'ctext' }, dk); dl.textContent = 'Колода'; dl.style.fontSize = '15px'; dl.style.fill = '#f4efe0';
+  const dk = el('g', { id: 'deck', transform: 'translate(18,538)' }, svg);
+  for (let i = 3; i >= 1; i--) el('rect', { x: i * 3, y: -i * 3, width: 84, height: 118, rx: 10, fill: '#2a1a4a', stroke: '#f5c542', 'stroke-width': 3 }, dk);
+  const di = el('image', { href: 'art/cardback.jpg', x: 0, y: 0, width: 84, height: 118, preserveAspectRatio: 'xMidYMid slice' }, dk);
+  di.style.clipPath = 'inset(0 round 10px)';
+  el('rect', { x: 0, y: 0, width: 84, height: 118, rx: 10, fill: 'none', stroke: '#f5c542', 'stroke-width': 3 }, dk);
+  const dl = el('text', { x: 42, y: 140, class: 'ctext' }, dk); dl.textContent = 'Колода'; dl.style.fontSize = '15px'; dl.style.fill = '#f4efe0';
   el('g', { id: 'toks' }, svg);
   boardBuilt = true;
 }
@@ -326,19 +324,23 @@ function renderTokens() {
     let t = g.querySelector('[data-p="' + p.id + '"]');
     if (!t) {
       t = el('g', { class: 'tok', 'data-p': p.id }, g);
-      el('circle', { r: 17, fill: p.color, stroke: '#fff', 'stroke-width': 3 }, t);
-      el('text', {}, t).textContent = p.emoji;
+      const hi = HEROES.findIndex(h => h[0] === p.emoji);
+      el('image', { href: 'art/ic/' + Art.FILES[hi] + '.png', x: -23, y: -23, width: 46, height: 46 }, t);
+      el('circle', { r: 21, fill: 'none', stroke: '#fff', 'stroke-width': 3 }, t);
     }
     const grp = byPos[p.pos], i = grp.indexOf(p), [x, y] = posOf(p.pos);
     const dx = (i - (grp.length - 1) / 2) * 24, dy = p.pos === 27 ? 70 : -12;
     t.style.transform = 'translate(' + (x + dx) + 'px,' + (y + dy) + 'px)';
-    t.querySelector('circle').setAttribute('stroke', p === cur ? '#ffe14d' : '#fff');
+    t.querySelector('circle').setAttribute('stroke', p === cur ? '#ffe14d' : 'transparent');
   });
   g.parentNode.appendChild(g);
 }
 
 /* ---------- render ---------- */
 const FACES = '⚀⚁⚂⚃⚄⚅';
+const ICONS = { '❤️': 's_heart', '⚔️': 's_sword', '💰': 's_coin', '💎': 's_crystal', '🍀': 's_luck', '🛡️': 's_shield', '🛒': 'i_shop', '🏥': 'i_clinic', '🚩': 'i_start', '🔑': 'i_gate' };
+const ICRE = new RegExp('(❤|⚔|💰|💎|🍀|🛡|🛒|🏥|🚩|🔑)\uFE0F?', 'g');
+function ico(h) { return String(h).replace(ICRE, (m, c) => { const k = ICONS[c] || ICONS[c + '️']; return k ? '<img class="ic" src="art/ic/' + k + '.png" alt="">' : m; }); }
 const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
 function dieHtml(n) { let p = ''; for (let i = 1; i <= 9; i++) p += '<i' + (PIPS[n].includes(i) ? ' class="on"' : '') + '></i>'; return '<div class="die"><div class="dface">' + p + '</div></div>'; }
 const A = o => "data-a='" + JSON.stringify(o) + "'";
@@ -354,11 +356,11 @@ function render() {
   });
   renderTokens();
 
-  $('#players').innerHTML = s.players.map(q =>
+  $('#players').innerHTML = ico(s.players.map(q =>
     '<div class="pl' + (q === p ? ' cur' : '') + '" style="--c:' + q.color + '"><div class="em" data-hero="' + HEROES.findIndex(h => h[0] === q.emoji) + '">' + Art.hero(HEROES.findIndex(h => h[0] === q.emoji), '58px') + '</div>' +
     '<div class="nm">' + esc(q.name) + (s.offline.includes(q.owner) ? ' 📴' : '') + '</div>' +
     '<div class="st">' + '<span class="chip">❤️ ' + q.hearts + '</span><span class="chip">⚔️ ' + q.power + '</span><span class="chip">💰 ' + q.coins +
-    '</span><span class="chip">💎 ' + q.crystals + '/' + s.goal + '</span>' + (q.luck ? '<span class="chip">🍀</span>' : '') + (q.shield ? '<span class="chip">🛡️ ' + q.shield + '</span>' : '') + '</div></div>').join('');
+    '</span><span class="chip">💎 ' + q.crystals + '/' + s.goal + '</span>' + (q.luck ? '<span class="chip">🍀</span>' : '') + (q.shield ? '<span class="chip">🛡️ ' + q.shield + '</span>' : '') + '</div></div>').join(''));
 
   let h = '', bodyStart = 0;
   if (s.phase === 'over') {
@@ -389,9 +391,9 @@ function render() {
     if (btns) h += '<div class="btns">' + btns + '</div>';
     if (!mine && s.phase !== 'roll') h += '<div class="msg wait">Ходит ' + esc(p.name) + '…</div>';
   }
-  $('#action').innerHTML = h;
+  $('#action').innerHTML = ico(h);
   renderCardOverlay(s, p, s.phase !== 'over' && s.card ? h.slice(bodyStart) : '');
-  $('#log').innerHTML = s.log.slice(-12).reverse().map(l => '<div>' + esc(l) + '</div>').join('');
+  $('#log').innerHTML = ico(s.log.slice(-12).reverse().map(l => '<div>' + esc(l) + '</div>').join(''));
 }
 let lastCardKey = null;
 function gcard(kind, artHtml, name, typeTxt, badge, textHtml) {
@@ -412,8 +414,8 @@ function renderCardOverlay(s, p, body) {
   } else {
     const e = Art.EFFECT[c.name]; if (e) badge = '<span class="bn">' + e[0] + '</span><span class="bl">' + e[1] + '</span>';
   }
-  if (!fresh && ov.querySelector('.gcard')) { ov.querySelector('.cbody').innerHTML = body; ov.hidden = false; return; }
-  ov.innerHTML = '<div class="cwrap"><div class="fly">' + gcard(c.k, Art.card(c), c.name, kind, badge, txt) + '</div><div class="cbody">' + body + '</div></div>';
+  if (!fresh && ov.querySelector('.gcard')) { ov.querySelector('.cbody').innerHTML = ico(body); ov.hidden = false; return; }
+  ov.innerHTML = ico('<div class="cwrap"><div class="fly">' + gcard(c.k, Art.card(c), c.name, kind, badge, txt) + '</div><div class="cbody">' + body + '</div></div>');
   ov.hidden = false;
 }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
