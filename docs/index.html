@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Талисман для детей</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="home" class="screen">
+  <div class="box">
+    <h1>🏰 Талисман</h1>
+    <p class="sub">Собери кристаллы и первым дойди до Башни!</p>
+
+    <h3>Кто играет за этим компьютером?</h3>
+    <div class="row">
+      <label>Игроков здесь:
+        <select id="cnt"><option>1</option><option>2</option><option>3</option></select>
+      </label>
+    </div>
+    <div id="names"></div>
+
+    <div class="cols">
+      <div>
+        <h3>Создать комнату</h3>
+        <p class="hint">Получишь код — отправь его тем, кто играет с другого компьютера.</p>
+        <button class="big" id="create">✨ Создать комнату</button>
+      </div>
+      <div>
+        <h3>Войти в комнату</h3>
+        <input id="code" maxlength="4" placeholder="КОД" autocomplete="off">
+        <button class="big" id="join">🚪 Войти</button>
+      </div>
+    </div>
+    <p id="status" class="status"></p>
+  </div>
+</section>
+
+<section id="lobby" class="screen" hidden>
+  <div class="box">
+    <h1>Комната</h1>
+    <div class="code" id="lobbyCode"></div>
+    <p class="hint" id="lobbyLink"></p>
+    <h3>Игроки</h3>
+    <ul id="lobbyList" class="plist"></ul>
+    <div id="hostCtl">
+      <label>Кристаллов для победы:
+        <select id="goal"><option value="3" selected>3 (обычная игра)</option><option value="2">2 (короче)</option></select>
+      </label>
+      <button class="big" id="start">▶️ Начать игру</button>
+    </div>
+    <p id="clientWait" class="hint" hidden>Ждём, пока хозяин комнаты начнёт игру…</p>
+    <p id="status2" class="status"></p>
+  </div>
+</section>
+
+<section id="game" class="screen" hidden>
+  <div class="layout">
+    <div class="boardwrap"><svg id="board" viewBox="0 0 700 700"></svg></div>
+    <aside>
+      <div id="players"></div>
+      <div id="action"></div>
+      <details id="rules"><summary>📖 Правила</summary>
+        <p>Брось кубик и иди на выпавшее число клеток в любую сторону. Возьми карту.</p>
+        <p>⚔️ Монстр: кубик + Сила ≥ силы монстра — победа и награда. Иначе −1 ❤️ и отступление на 2 клетки.</p>
+        <p>🛒 Лавка: 3 🪙 → +1 Сила. 🏥 Лечебница: без сердечек пропускаешь ход и возвращаешься с 3 ❤️.</p>
+        <p>🍀 Жетон удачи — один раз за игру перебросить кубик.</p>
+        <p>💎 Собери нужное число кристаллов — откроется дорога от золотой клетки наверху к Башне 🏰.</p>
+      </details>
+      <div id="log"></div>
+    </aside>
+  </div>
+</section>
+
+<script src="peerjs.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
