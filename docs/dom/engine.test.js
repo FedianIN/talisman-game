@@ -234,4 +234,21 @@ t('полная случайная партия без падений (200 па�
     assert.ok(s.phase === 'over' || guard >= 4000);
   }
 });
+const Bot = require('./bot.js');
+t('компьютерные игроки: 300 партий только допустимыми ходами, часть партий заканчивается', () => {
+  let over = 0, wins = 0, total = 300;
+  for (let g = 0; g < total; g++) {
+    E.setRng(Math.random);
+    const k = 2 + (g % 4);
+    const s = E.newGame([0, 1, 2, 3, 4].slice(0, k).map((h, i) => ({ name: 'B' + i, owner: 'bot', hero: h })));
+    let guard = 0;
+    while (s.phase !== 'over' && guard++ < 3000) {
+      const a = Bot.decide(s); assert.ok(a, 'бот не выбрал действие в фазе ' + s.phase);
+      assert.strictEqual(E.act(s, 'bot', a), null, 'фаза ' + s.phase + ' действие ' + JSON.stringify(a));
+    }
+    if (s.phase === 'over') { over++; if (s.winners.length) wins++; }
+  }
+  console.log('     завершено партий: ' + over + ' из ' + total + ', побед героев: ' + wins);
+  assert.ok(over > total * 0.8, 'слишком много зависших партий');
+});
 console.log(n + ' тестов выполнено');

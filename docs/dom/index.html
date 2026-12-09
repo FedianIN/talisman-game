@@ -11,7 +11,7 @@
 
 <section id="home" class="screen">
   <div class="box">
-    <h1><img class="ic" src="../art/ic/i_tower.png" alt="" style="width:1.3em;height:1.3em;vertical-align:middle"> Побег из замка</h1>
+    <h1><img class="ic" src="img/c_key.jpg" alt="" style="width:1.3em;height:1.3em;vertical-align:middle;border-radius:50%"> Побег из замка</h1>
     <p class="sub">Замок полон монстров. Найди Ключ и Кристалл силы и открой Врата Башни!</p>
 
     <h3>Кто играет за этим компьютером?</h3>
@@ -48,7 +48,7 @@
     <h3>Игроки (от 2 до 5)</h3>
     <p class="hint">Нажми на героя под своим именем, чтобы выбрать персонажа.</p>
     <ul id="lobbyList" class="plist"></ul>
-    <div id="hostCtl"><button class="big" id="start">Начать игру</button></div>
+    <div id="hostCtl"><button class="alt big" id="addBot" style="margin-bottom:10px">Добавить компьютерного игрока</button><button class="big" id="start">Начать игру</button></div>
     <p id="clientWait" class="hint" hidden>Ждём, пока хозяин комнаты начнёт игру…</p>
     <p id="status2" class="status"></p>
   </div>
@@ -80,6 +80,7 @@
 <div id="heroov" hidden title="Нажми, чтобы закрыть"></div>
 <script src="../peerjs.min.js"></script>
 <script src="engine.js"></script>
+<script src="bot.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

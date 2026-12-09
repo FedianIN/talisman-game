@@ -31,35 +31,35 @@ function nbrs(i) {
 
 /* ---------- данные ---------- */
 const MON = {
-  skeleton: { name: 'Скелет', art: '../art/c_skelet.jpg', mv: -1, n: 6, txt: 'Медленный: ходит на 1 меньше.' },
-  goblin: { name: 'Гоблин', art: '../art/c_goblin.jpg', mv: -1, n: 6, txt: 'Медленный: ходит на 1 меньше.' },
-  rat: { name: 'Крыса', art: '../art/c_krysa.jpg', mv: -1, n: 5, txt: 'Медленная: ходит на 1 меньше.' },
-  wolf: { name: 'Волк', art: '../art/c_volk.jpg', mv: 1, n: 5, txt: 'Быстрый: ходит на 1 больше.' },
-  spider: { name: 'Паук-мутант', art: 'art/spider.jpg', mv: 0, n: 5, txt: 'Ходит ровно на выпавшее число.' },
-  ogre: { name: 'Огр-болотник', art: '../art/c_ogr.jpg', mv: 0, n: 1, boss: true, txt: 'БОСС. Убить его можно только Волшебным Мечом.' }
+  skeleton: { name: 'Скелет', art: 'img/c_skeleton.jpg', mv: -1, n: 6, txt: 'Медленный: ходит на 1 меньше.' },
+  goblin: { name: 'Гоблин', art: 'img/c_goblin.jpg', mv: -1, n: 6, txt: 'Медленный: ходит на 1 меньше.' },
+  rat: { name: 'Крыса', art: 'img/c_rat.jpg', mv: -1, n: 5, txt: 'Медленная: ходит на 1 меньше.' },
+  wolf: { name: 'Волк', art: 'img/c_wolf.jpg', mv: 1, n: 5, txt: 'Быстрый: ходит на 1 больше.' },
+  spider: { name: 'Паук-мутант', art: 'img/c_spider.jpg', mv: 0, n: 5, txt: 'Ходит ровно на выпавшее число.' },
+  ogre: { name: 'Огр-болотник', art: 'img/c_ogre.jpg', mv: 0, n: 1, boss: true, txt: 'БОСС. Убить его можно только Волшебным Мечом.' }
 };
 const WEAPON = {
-  dagger: { name: 'Кинжал', cls: 'melee', art: 'art/dagger.jpg', n: 1, txt: 'Холодное оружие: убивает, если вертушка показала шпаги.' },
-  axe: { name: 'Топор', cls: 'melee', art: 'art/axe.jpg', n: 1, txt: 'Холодное оружие: убивает, если вертушка показала шпаги.' },
-  crossbow: { name: 'Арбалет', cls: 'melee', art: 'art/crossbow.jpg', n: 1, txt: 'Холодное оружие: убивает, если вертушка показала шпаги.' },
-  bow: { name: 'Лук', cls: 'ranged', art: 'art/bow.jpg', n: 1, txt: 'Дальнее оружие: убивает, если вертушка показала прицел.' },
-  staff: { name: 'Посох молний', cls: 'ranged', art: 'art/staff.jpg', n: 1, txt: 'Дальнее оружие: убивает, если вертушка показала прицел.' },
-  wand: { name: 'Волшебная палочка', cls: 'ranged', art: 'art/wand.jpg', n: 1, txt: 'Дальнее оружие: убивает, если вертушка показала прицел.' },
-  fireball: { name: 'Огненный шар', cls: 'grenade', art: '../art/c_drakonchik.jpg', n: 4, txt: 'Сразу уничтожает любого монстра, кроме Огра. Одноразовый.' },
-  msword: { name: 'Волшебный Меч', cls: 'launcher', art: '../art/c_mech.jpg', n: 1, txt: 'Единственное, что убивает Огра. Одноразовый.' }
+  dagger: { name: 'Кинжал', cls: 'melee', art: 'img/c_dagger.jpg', n: 1, txt: 'Холодное оружие: убивает, если вертушка показала шпаги.' },
+  axe: { name: 'Топор', cls: 'melee', art: 'img/c_axe.jpg', n: 1, txt: 'Холодное оружие: убивает, если вертушка показала шпаги.' },
+  crossbow: { name: 'Арбалет', cls: 'melee', art: 'img/c_crossbow.jpg', n: 1, txt: 'Холодное оружие: убивает, если вертушка показала шпаги.' },
+  bow: { name: 'Лук', cls: 'ranged', art: 'img/c_bow.jpg', n: 1, txt: 'Дальнее оружие: убивает, если вертушка показала прицел.' },
+  staff: { name: 'Посох молний', cls: 'ranged', art: 'img/c_staff.jpg', n: 1, txt: 'Дальнее оружие: убивает, если вертушка показала прицел.' },
+  wand: { name: 'Волшебная палочка', cls: 'ranged', art: 'img/c_wand.jpg', n: 1, txt: 'Дальнее оружие: убивает, если вертушка показала прицел.' },
+  fireball: { name: 'Огненный шар', cls: 'grenade', art: 'img/c_fireball.jpg', n: 4, txt: 'Сразу уничтожает любого монстра, кроме Огра. Одноразовый.' },
+  msword: { name: 'Волшебный Меч', cls: 'launcher', art: 'img/c_msword.jpg', n: 1, txt: 'Единственное, что убивает Огра. Одноразовый.' }
 };
 const ITEM = {
-  potion: { name: 'Зелье', art: 'art/potion.jpg', n: 6, txt: 'Возвращает 1 жизнь (Фея лечит сразу 2). Жизней может стать больше, чем в начале.' },
-  planks: { name: 'Баррикада', art: 'art/planks.jpg', n: 8, txt: 'Закрывает дверь или окно, через которые ты прошёл.' },
-  key: { name: 'Ключ от Врат', art: 'art/key.jpg', n: 1, txt: 'Нужен, чтобы открыть Врата Башни.' },
-  crystal: { name: 'Кристалл силы', art: '../art/c_kristall.jpg', n: 1, txt: 'Питает Врата Башни. Нужен вместе с ключом.' }
+  potion: { name: 'Зелье', art: 'img/c_potion.jpg', n: 6, txt: 'Возвращает 1 жизнь (Фея лечит сразу 2). Жизней может стать больше, чем в начале.' },
+  planks: { name: 'Баррикада', art: 'img/c_planks.jpg', n: 8, txt: 'Закрывает дверь или окно, через которые ты прошёл.' },
+  key: { name: 'Ключ от Врат', art: 'img/c_key.jpg', n: 1, txt: 'Нужен, чтобы открыть Врата Башни.' },
+  crystal: { name: 'Кристалл силы', art: 'img/c_crystal.jpg', n: 1, txt: 'Питает Врата Башни. Нужен вместе с ключом.' }
 };
 const HERO = [
-  { id: 'rycar', name: 'Рыцарь', art: '../art/h_rycar.jpg', icon: '../art/ic/h_rycar.png', hp: 5, rescueHp: 3, heal: 1, speed: 0, txt: 'Самый выносливый: 5 жизней.' },
-  { id: 'koshka', name: 'Кошка', art: '../art/h_koshka.jpg', icon: '../art/ic/h_koshka.png', hp: 3, rescueHp: 1, heal: 1, speed: 0, melee: true, txt: 'Всегда с кинжалом: бьёт холодным оружием.' },
-  { id: 'feya', name: 'Фея', art: '../art/h_feya.jpg', icon: '../art/ic/h_feya.png', hp: 3, rescueHp: 1, heal: 2, speed: 0, txt: 'Зелье лечит сразу 2 жизни.' },
-  { id: 'lisa', name: 'Лиса', art: '../art/h_lisa.jpg', icon: '../art/ic/h_lisa.png', hp: 3, rescueHp: 1, heal: 1, speed: 1, txt: 'Самая быстрая: к ходу можно добавить +1.' },
-  { id: 'elf', name: 'Эльф', art: '../art/h_elf.jpg', icon: '../art/ic/h_elf.png', hp: 3, rescueHp: 1, heal: 1, speed: 0, ranged: true, txt: 'Всегда с луком: стреляет по прицелу.' }
+  { id: 'rycar', name: 'Рыцарь', art: 'img/c_rycar.jpg', icon: 'img/i_rycar.jpg', hp: 5, rescueHp: 3, heal: 1, speed: 0, txt: 'Самый выносливый: 5 жизней.' },
+  { id: 'koshka', name: 'Кошка', art: 'img/c_koshka.jpg', icon: 'img/i_koshka.jpg', hp: 3, rescueHp: 1, heal: 1, speed: 0, melee: true, txt: 'Всегда с кинжалом: бьёт холодным оружием.' },
+  { id: 'feya', name: 'Фея', art: 'img/c_feya.jpg', icon: 'img/i_feya.jpg', hp: 3, rescueHp: 1, heal: 2, speed: 0, txt: 'Зелье лечит сразу 2 жизни.' },
+  { id: 'lisa', name: 'Лиса', art: 'img/c_lisa.jpg', icon: 'img/i_lisa.jpg', hp: 3, rescueHp: 1, heal: 1, speed: 1, txt: 'Самая быстрая: к ходу можно добавить +1.' },
+  { id: 'elf', name: 'Эльф', art: 'img/c_elf.jpg', icon: 'img/i_elf.jpg', hp: 3, rescueHp: 1, heal: 1, speed: 0, ranged: true, txt: 'Всегда с луком: стреляет по прицелу.' }
 ];
 // 16 секторов вертушки: цифры 1-5, шпаги x3, прицел x3, зубы x3, бегущий x2
 const WHEEL = ['d1', 'sword', 'd2', 'aim', 'd3', 'teeth', 'd4', 'run', 'd5', 'sword', 'aim', 'teeth', 'sword', 'aim', 'teeth', 'run'];

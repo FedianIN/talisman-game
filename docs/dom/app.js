@@ -10,7 +10,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const rnd = n => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; }
 function status(m) { $('#status').textContent = m; $('#status2').textContent = m; }
-const heroImg = (i, px) => '<img src="' + HERO[i].icon + '" alt="" style="width:' + px + 'px;height:' + px + 'px">';
+const heroImg = (i, px) => '<img src="' + HERO[i].icon + '" alt="" style="border-radius:50%;width:' + px + 'px;height:' + px + 'px">';
 
 /* ---------- лобби: данные ---------- */
 function freeHero() { for (let i = 0; i < HERO.length; i++) if (!lobby.some(p => p.hero === i)) return i; return 0; }
@@ -86,7 +86,7 @@ function hostMsg(c, m) {
 function setHero(owner, idx, hero) {
   if (state) return;
   const p = lobby[idx];
-  if (!p || p.owner !== owner || !(hero >= 0 && hero < HERO.length) || lobby.some(x => x.hero === hero)) return;
+  if (!p || !(p.owner === owner || (owner === 'host' && p.owner === 'bot')) || !(hero >= 0 && hero < HERO.length) || lobby.some(x => x.hero === hero)) return;
   p.hero = hero; broadcastLobby();
 }
 function hostLeft(c) {
@@ -109,6 +109,22 @@ function broadcast() {
   net.conns.forEach(c => sendTo(c, { k: 'state', s: state }));
   render();
   state.fx = null;
+  botSchedule();
+}
+/* ---------- компьютерные игроки (думает хозяин комнаты) ---------- */
+let botTimer = null;
+function botSchedule() {
+  clearTimeout(botTimer);
+  if (!state || state.phase === 'over' || net.role !== 'host') return;
+  const p = actorOf(state);
+  if (p.owner !== 'bot') return;
+  const ver = state.ver, ms = state.phase === 'battle' || state.phase === 'ack' ? 1500 : 1000;
+  botTimer = setTimeout(() => {
+    if (!state || state.ver !== ver) return;
+    const a = Bot.decide(state);
+    if (!a || E.act(state, 'bot', a)) E.testing.endTurn(state);
+    broadcast();
+  }, ms);
 }
 
 /* ---------- выход ---------- */
@@ -127,9 +143,13 @@ function renderLobby() {
   const ul = $('#lobbyList'); ul.innerHTML = '';
   lobby.forEach((p, i) => {
     const li = document.createElement('li');
-    li.textContent = p.name + (p.owner === net.me ? ' (этот компьютер)' : '');
+    li.textContent = p.name + (p.owner === 'bot' ? ' (компьютер)' : p.owner === net.me ? ' (этот компьютер)' : '');
     li.insertAdjacentHTML('afterbegin', heroImg(p.hero, 34) + ' ');
-    if (p.owner === net.me) {
+    if (p.owner === 'bot' && net.role === 'host') {
+      const x = document.createElement('button'); x.textContent = 'Убрать'; x.className = 'alt'; x.style.cssText = 'float:right;padding:2px 10px;font-size:14px';
+      x.onclick = () => { lobby.splice(i, 1); broadcastLobby(); }; li.appendChild(x);
+    }
+    if (p.owner === net.me || (net.role === 'host' && p.owner === 'bot')) {
       const row = document.createElement('div'); row.className = 'heroes';
       HERO.forEach((h, hi) => {
         const b = document.createElement('button');
@@ -142,9 +162,15 @@ function renderLobby() {
     }
     ul.appendChild(li);
   });
+  const ab = $('#addBot'); ab.disabled = lobby.length >= MAXP; ab.style.opacity = lobby.length >= MAXP ? .5 : 1;
   const b = $('#start'); b.disabled = lobby.length < 2; b.style.opacity = lobby.length < 2 ? .5 : 1;
   b.textContent = lobby.length < 2 ? 'Нужно минимум 2 игрока' : 'Начать игру';
 }
+const BOT_NAMES = ['Робот', 'Гном', 'Дракончик', 'Скелетик', 'Крыска'];
+$('#addBot').onclick = () => {
+  if (lobby.length >= MAXP) return;
+  addToLobby(BOT_NAMES[lobby.filter(p => p.owner === 'bot').length % BOT_NAMES.length], 'bot'); broadcastLobby();
+};
 $('#start').onclick = () => { if (lobby.length >= 2) startGame(); };
 
 /* ---------- гость ---------- */
@@ -245,6 +271,7 @@ function renderBoard(s, mine) {
   for (let i = 0; i < E.N; i++) {
     const k = E.kindAt(i), cls = ['cl', KIND[k]];
     if (k === 'T') cls.push(i === 10 ? 'l' : 'r');
+    { const r = Math.floor(i / W), c = i % W; if (k === '.' && (((r === 1 || r === 10) && c >= 1 && c <= 10) || ((c === 1 || c === 10) && r >= 1 && r <= 10))) cls.push('path'); }
     if (hl.has(i)) cls.push('hl');
     let inner = '', title = '';
     if (s.down[i]) inner += '<div class="cd" style="transform:rotate(' + ((i * 37) % 9 - 4) + 'deg)"></div>';
@@ -269,7 +296,7 @@ $('#board').addEventListener('click', e => {
   else if (s.phase === 'gmove' && s.opts && String(i) in s.opts) dispatch({ t: 'gmove', dest: i });
   else if (s.phase === 'groll') { const m = s.mons.find(x => x.cell === i); if (m && eligibleMon(s, m)) dispatch({ t: 'gspin', m: m.id }); }
 });
-function hearts(n) { return n > 10 ? '<img src="../art/ic/s_heart.png" alt=""> ×' + n : '<img src="../art/ic/s_heart.png" alt="">'.repeat(Math.max(0, n)); }
+function hearts(n) { return n > 10 ? '<img src="img/s_heart.svg" alt=""> ×' + n : '<img src="img/s_heart.svg" alt="">'.repeat(Math.max(0, n)); }
 function chip(art, txt) { return '<span class="chip"><i style="background-image:url(' + art + ')"></i>' + txt + '</span>'; }
 function renderPlayers(s, act) {
   $('#players').innerHTML = s.players.map(p => {
@@ -285,7 +312,7 @@ function renderPlayers(s, act) {
     }
     return '<div class="pl' + (p === act && s.phase !== 'over' ? ' cur' : '') + (p.alive ? '' : ' ghost') + '" style="--c:' + COLORS[p.id] + '">' +
       '<div class="ic2" data-hero="' + p.hero + '" style="background-image:url(' + hd.icon + ')" title="Нажми, чтобы рассмотреть героя"></div>' +
-      '<div class="nm">' + esc(p.name) + ' · ' + hd.name + (p.owner === net.me ? ' (ты)' : '') + (s.offline.includes(p.owner) ? ' (не в сети)' : '') + '</div>' +
+      '<div class="nm">' + esc(p.name) + ' · ' + hd.name + (p.owner === 'bot' ? ' (компьютер)' : p.owner === net.me ? ' (ты)' : '') + (s.offline.includes(p.owner) ? ' (не в сети)' : '') + '</div>' +
       '<div class="st">' + (p.alive ? '<span class="hearts">' + hearts(p.hearts) + '</span><div class="chips">' + chips + '</div>' : 'Дух замка: играет за монстров') + '</div></div>';
   }).join('');
 }
