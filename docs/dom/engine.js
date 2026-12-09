@@ -22,6 +22,11 @@ const MAP = [
 const kindAt = i => MAP[Math.floor(i / W)][i % W];
 const START = 11 * W, CARS = [10, 11];
 const isShared = i => i === START || CARS.includes(i);
+// дорожка вокруг замка (только для вида)
+function isPath(i) {
+  const r = Math.floor(i / W), c = i % W;
+  return kindAt(i) === '.' && (((r === 1 || r === 10) && c >= 1 && c <= 10) || ((c === 1 || c === 10) && r >= 1 && r <= 10));
+}
 function nbrs(i) {
   const r = Math.floor(i / W), c = i % W, a = [];
   if (r > 0) a.push(i - W); if (r < W - 1) a.push(i + W);
@@ -86,13 +91,18 @@ function buildDeck(used) {
 }
 function newGame(list) {
   const s = { ver: 0, phase: 'roll', turn: 0, nid: 1, players: [], down: {}, mons: [], piles: {}, boards: [], offline: [],
-    log: [], spinId: 0, spin: null, opts: null, passed: [], battle: null, msg: '', shown: null, winners: null, lastMon: null, gsel: null, steps: 0 };
+    log: [], decor: {}, spinId: 0, spin: null, opts: null, passed: [], battle: null, msg: '', shown: null, winners: null, lastMon: null, gsel: null, steps: 0 };
   list.forEach((p, i) => s.players.push({ id: i, name: p.name, owner: p.owner, hero: p.hero, hearts: HERO[p.hero].hp, cell: START,
     alive: true, w: [], potions: 0, planks: 0, key: false, crystal: false, back: [] }));
   const floor = []; for (let i = 0; i < N; i++) if (kindAt(i) === '.' || kindAt(i) === 'r') floor.push(i);
   shuffle(floor);
   const deck = shuffle(buildDeck(list.map(p => p.hero)));
-  deck.forEach((c, i) => { s.down[floor[i]] = c; });
+  deck.forEach((c, i) => { c.v = Math.floor(rng() * 5); s.down[floor[i]] = c; });
+  // украшения (только вид) на клетках без карт
+  const free = floor.slice(deck.length);
+  const yard = free.filter(c => kindAt(c) === '.' && !isPath(c)), room = free.filter(c => kindAt(c) === 'r');
+  yard.slice(0, 16).forEach((c, i) => { s.decor[c] = ['tree', 'bush', 'rocks'][i % 3]; });
+  room.slice(0, 4).forEach(c => { s.decor[c] = 'rug'; });
   log(s, 'Игра началась! Найдите Ключ и Кристалл силы и доберитесь до Врат Башни.');
   return s;
 }
@@ -340,7 +350,7 @@ function setOffline(s, owner, off) {
   if (off && s.phase !== 'over' && actor(s).owner === owner) endTurn(s);
 }
 
-root.Engine = { newGame, act, setOffline, setRng, reachable, canDrive, adjacentBoards, kindAt, nbrs, isShared, hasMelee, hasRanged,
+root.Engine = { newGame, act, setOffline, setRng, reachable, canDrive, adjacentBoards, kindAt, isPath, nbrs, isShared, hasMelee, hasRanged,
   MAP, W, N, START, CARS, MON, WEAPON, ITEM, HERO, WHEEL, testing: { resolve, startBattle, endTurn, spinFor } };
 if (typeof module !== 'undefined') module.exports = root.Engine;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,25 +1,27 @@
 /* поле 12x12: живописные плитки в стиле Талисмана */
 #board{width:100%;max-height:calc(100vh - 44px);aspect-ratio:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(12,1fr);gap:4px;padding:5px;border:3px solid #3b2410;border-radius:12px;background:rgba(25,10,0,.62);box-shadow:0 10px 24px rgba(0,0,0,.65),inset 0 0 14px rgba(0,0,0,.6)}
-.boardwrap{background:linear-gradient(rgba(30,12,2,.45),rgba(30,12,2,.45)),url(img/t_floor.jpg?v=20261209d) center/420px;border-radius:16px;padding:12px;border:3px solid #f5c542}
+.boardwrap{background:linear-gradient(rgba(30,12,2,.45),rgba(30,12,2,.45)),url(img/t_floor.jpg?v=20261209e) center/420px;border-radius:16px;padding:12px;border:3px solid #f5c542}
 .cl{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;aspect-ratio:1/1;border-radius:9px;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 2px 4px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.25)}
-.cl.yard{background-image:url(img/t_grass.jpg?v=20261209d)}
-.cl.yard.path{background-image:url(img/t_path.jpg?v=20261209d)}
-.cl.room{background-image:url(img/t_floor.jpg?v=20261209d)}
-.cl.wall{background-image:url(img/t_wall.jpg?v=20261209d)}
-.cl.door{background-image:url(img/t_door.jpg?v=20261209d)}
-.cl.win{background-image:url(img/t_window.jpg?v=20261209d)}
-.cl.start{background-image:url(img/t_start.jpg?v=20261209d);box-shadow:0 2px 4px rgba(0,0,0,.65),inset 0 0 0 3px #f5c542}
+.cl.yard{background-image:url(img/t_grass.jpg?v=20261209e)}
+.cl.yard.path{background-image:url(img/t_path.jpg?v=20261209e)}
+.cl.room{background-image:url(img/t_floor.jpg?v=20261209e)}
+.cl.wall{background-image:url(img/t_wall.jpg?v=20261209e)}
+.cl.door{background-image:url(img/t_door.jpg?v=20261209e)}
+.cl.win{background-image:url(img/t_window.jpg?v=20261209e)}
+.cl.start{background-image:url(img/t_start.jpg?v=20261209e);box-shadow:0 2px 4px rgba(0,0,0,.65),inset 0 0 0 3px #f5c542}
 .cl.car{box-shadow:0 2px 4px rgba(0,0,0,.65),inset 0 0 0 3px #f5c542}
-.cl.car.l{background-image:url(img/t_gate_l.jpg?v=20261209d)}.cl.car.r{background-image:url(img/t_gate_r.jpg?v=20261209d)}
-.cl .cd{position:absolute;inset:12%;background:url(img/s_marker.png?v=20261209d) center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.7));z-index:1}
+.cl.car.l{background-image:url(img/t_gate_l.jpg?v=20261209e)}.cl.car.r{background-image:url(img/t_gate_r.jpg?v=20261209e)}
+.cl .cd{position:absolute;inset:7%;background:center/contain no-repeat;filter:drop-shadow(0 4px 3px rgba(0,0,0,.65));z-index:1}
+.cl .dec{position:absolute;inset:5%;background:center/contain no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45));z-index:1;pointer-events:none}
+.cl .dec.rug{inset:8%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
 .cl.hl{cursor:pointer;z-index:2}
 .cl.hl::after{content:"";position:absolute;inset:0;border-radius:9px;background:rgba(245,197,66,.4);border:2px solid rgba(255,225,110,.95);box-shadow:0 0 12px rgba(255,200,60,.9);animation:pulse .8s infinite alternate;pointer-events:none;z-index:5}
 @keyframes pulse{from{opacity:.55}to{opacity:1}}
 .cl .mon{position:absolute;inset:9%;border-radius:50%;background-size:cover;background-position:center 22%;border:3px solid #f5c542;box-shadow:0 0 0 2px #3b0d0d,0 0 10px 3px rgba(255,60,60,.75),0 3px 6px #000;z-index:3}
 .cl .mon.boss{inset:0;border-width:4px;box-shadow:0 0 0 2px #2b0a3a,0 0 14px 5px rgba(190,60,255,.85),0 3px 6px #000}
 .cl .mon.sel{box-shadow:0 0 0 3px #fff,0 0 14px 6px #fff}
-.cl .pile{position:absolute;right:2%;bottom:2%;width:46%;height:46%;background:url(img/s_loot.png?v=20261209d) center/contain no-repeat;filter:drop-shadow(0 2px 2px #000);z-index:4}
-.cl .brd{position:absolute;inset:4%;background:url(img/c_planks.jpg?v=20261209d) center/cover;border:3px solid #3b2410;border-radius:6px;box-shadow:0 3px 6px rgba(0,0,0,.7);z-index:3}
+.cl .pile{position:absolute;right:2%;bottom:2%;width:46%;height:46%;background:url(img/s_loot.png?v=20261209e) center/contain no-repeat;filter:drop-shadow(0 2px 2px #000);z-index:4}
+.cl .brd{position:absolute;inset:4%;background:url(img/c_planks.jpg?v=20261209e) center/cover;border:3px solid #3b2410;border-radius:6px;box-shadow:0 3px 6px rgba(0,0,0,.7);z-index:3}
 .toks{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;z-index:6;pointer-events:none}
 .tok{width:80%;height:80%;border-radius:50%;background-size:cover;box-shadow:0 0 0 3px var(--c),0 0 0 5px rgba(0,0,0,.55),0 3px 8px #000;flex:none}
 .toks.many .tok{width:46%;height:46%;box-shadow:0 0 0 2px var(--c),0 2px 5px #000}

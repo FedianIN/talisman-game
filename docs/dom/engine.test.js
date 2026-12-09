@@ -27,6 +27,12 @@ t('колода: 28 монстров, 11 оружия, 16 вещей, жетон
   assert.ok(!(START in s.down) && !s.down[10] && !s.down[11]);
   Object.keys(s.down).forEach(k => assert.ok('.r'.includes(E.kindAt(+k))));
 });
+t('украшения лежат только на клетках без карт и не на дорожке', () => {
+  const s = game();
+  const ks = Object.keys(s.decor).map(Number); assert.ok(ks.length >= 10);
+  ks.forEach(c => { assert.ok(!(c in s.down)); assert.ok(!E.isPath(c)); assert.ok('.r'.includes(E.kindAt(c))); });
+  Object.values(s.down).forEach(d => assert.ok(d.v >= 0 && d.v < 5));
+});
 t('жизни героев: Рыцарь 5, остальные 3', () => {
   const s = game([0, 1, 2, 3, 4]);
   assert.deepStrictEqual(s.players.map(p => p.hearts), [5, 3, 3, 3, 3]);

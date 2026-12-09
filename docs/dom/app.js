@@ -271,10 +271,11 @@ function renderBoard(s, mine) {
   for (let i = 0; i < E.N; i++) {
     const k = E.kindAt(i), cls = ['cl', KIND[k]];
     if (k === 'T') cls.push(i === 10 ? 'l' : 'r');
-    { const r = Math.floor(i / W), c = i % W; if (k === '.' && (((r === 1 || r === 10) && c >= 1 && c <= 10) || ((c === 1 || c === 10) && r >= 1 && r <= 10))) cls.push('path'); }
+    if (E.isPath(i)) cls.push('path');
     if (hl.has(i)) cls.push('hl');
     let inner = '', title = '';
-    if (s.down[i]) inner += '<div class="cd" style="transform:rotate(' + ((i * 37) % 9 - 4) + 'deg)"></div>';
+    if (s.decor && s.decor[i] && !s.down[i]) inner += '<div class="dec ' + s.decor[i] + '" style="background-image:url(img/' + (s.decor[i] === 'rug' ? 'd_rug' : 'd_' + s.decor[i]) + '.png?v=20261209e)"></div>';
+    if (s.down[i]) inner += '<div class="cd" style="background-image:url(img/' + ['o_chest', 'o_crate', 'o_barrel', 'o_pot', 'o_chest2'][s.down[i].v | 0] + '.png?v=20261209e)"></div>';
     if (s.boards.includes(i)) inner += '<div class="brd"></div>';
     const m = s.mons.find(x => x.cell === i);
     if (m) { const d = E.MON[m.k]; inner += '<div class="mon' + (d.boss ? ' boss' : '') + (s.gsel === m.id ? ' sel' : '') + '" style="background-image:url(' + d.art + ')"></div>'; title = d.name; }
@@ -449,7 +450,7 @@ function rulesHtml() {
   '<h4>Цель игры</h4><p>Замок полон монстров. Найдите <b>Ключ</b> и <b>Кристалл силы</b> и принесите их к <b>Вратам Башни</b> (справа вверху). Потом нажмите «Уехать» и победите! Предметы могут нести разные игроки, главное, чтобы оба оказались на клетках Врат.</p>' +
   '<div class="row">' + th('img/c_key.jpg', 'Ключ', '') + '<div class="arrow">+</div>' + th('img/c_crystal.jpg', 'Кристалл', '') + '<div class="arrow">→</div>' + th('img/t_gate_l.jpg', 'Врата', 'победа!', 'tl') + th('img/t_gate_r.jpg', '', '', 'tl') + '</div>' +
   '<h4>Твой ход</h4><p>Крути вертушку: цифра показывает, на сколько клеток можно пойти (можно меньше). Ходить можно только по прямой, не по диагонали. Через стены не пройти: заходи в <b>двери</b> и <b>окна</b>. Стоять на одной клетке с другим игроком нельзя, но проходить через друга можно.</p>' +
-  '<div class="row">' + th('img/t_door.jpg', 'Дверь', '', 'tl') + th('img/t_window.jpg', 'Окно', '', 'tl') + th('img/t_wall.jpg', 'Стена', 'не пройти', 'tl') + '<div class="th rd"><img src="img/s_marker.png" alt="" style="border:0;border-radius:0;object-fit:contain"><b>Закрытая карта</b><br>остановись и открой</div></div>' +
+  '<div class="row">' + th('img/t_door.jpg', 'Дверь', '', 'tl') + th('img/t_window.jpg', 'Окно', '', 'tl') + th('img/t_wall.jpg', 'Стена', 'не пройти', 'tl') + '<div class="th rd"><img src="img/o_chest.png" alt="" style="border:0;border-radius:0;object-fit:contain"><b>Сундук, ящик, бочка</b><br>там карта: остановись и открой</div></div>' +
   '<h4>Вертушка</h4><div class="row">' + gl('sword', 'Шпаги', 'бьёт холодное оружие') + gl('aim', 'Прицел', 'стреляет дальнее оружие') + gl('teeth', 'Зубы', 'тебя укусили: −1 жизнь') + gl('run', 'Бегущий', 'ты убежал от монстра') + '</div>' +
   '<p>На ходу нужна цифра, в бою не цифра. Если выпало не то, вертушку крутят снова.</p>' +
   '<h4>Бой</h4><p>Открыл монстра — он сразу нападает! Крути вертушку, пока не победишь, не убежишь или тебя не съедят. У каждого монстра одна жизнь.</p>' +
