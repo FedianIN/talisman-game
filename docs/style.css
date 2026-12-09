@@ -84,3 +84,5 @@ button.hero{display:flex;flex-direction:column;align-items:center;gap:2px;paddin
 button.hero svg{border-radius:8px}
 .pl .em{cursor:pointer}.pl .em svg{border-radius:10px;border:2px solid #f5c542}
 .cardv .big{flex:none}.cardv .big svg{border-radius:8px}
+
+.pn{margin-bottom:10px}.pn .hint{margin:2px 0 4px;font-size:14px}

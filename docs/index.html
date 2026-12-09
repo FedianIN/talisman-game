@@ -39,10 +39,12 @@
 
 <section id="lobby" class="screen" hidden>
   <div class="box">
+    <button class="alt" id="backLobby" style="float:left;font-size:15px;padding:6px 12px">← Назад</button>
     <h1>Комната</h1>
     <div class="code" id="lobbyCode"></div>
     <p class="hint" id="lobbyLink"></p>
     <h3>Игроки</h3>
+    <p class="hint">👇 Нажми на героя под своим именем, чтобы выбрать себе персонажа.</p>
     <ul id="lobbyList" class="plist"></ul>
     <div id="hostCtl">
       <button class="alt big" id="addBot" style="margin-bottom:10px">🤖 Добавить компьютерного игрока</button>
@@ -61,6 +63,7 @@
   <div class="layout">
     <div class="boardwrap"><svg id="board" viewBox="0 0 700 700"></svg></div>
     <aside>
+      <button class="alt" id="backGame" style="font-size:15px;padding:6px 12px">⌂ В начало</button>
       <div id="players"></div>
       <div id="action"></div>
       <details id="rules"><summary>📖 Правила</summary>

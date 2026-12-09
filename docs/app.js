@@ -5,7 +5,7 @@ const HEROES = [['🧙', '#a78bfa'], ['🧝', '#4ade80'], ['🤴', '#60a5fa'], [
   ['🦸', '#fb923c'], ['🧛', '#e879f9'], ['🐱', '#facc15'], ['🦊', '#2dd4bf']];
 window.HERO_EMOJI = HEROES.map(h => h[0]);
 function freeHero() { for (let i = 0; i < HEROES.length; i++) if (!lobby.some(p => p.hero === i)) return i; return 0; }
-function addToLobby(name, owner) { lobby.push({ name, owner, hero: freeHero() }); }
+function addToLobby(name, owner, want) { lobby.push({ name, owner, hero: (want >= 0 && want < HEROES.length && !lobby.some(p => p.hero === want)) ? want : freeHero() }); }
 const PREFIX = 'tlsm-';
 const net = { role: null, peer: null, conns: [], hostConn: null, me: null, code: '' };
 let lobby = [];
@@ -17,13 +17,27 @@ function status(m) { $('#status').textContent = m; $('#status2').textContent = m
 const rnd = n => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
 
 /* ---------- home ---------- */
+let pref = [0, 1, 2];
 function renderNames() {
   const n = +$('#cnt').value, box = $('#names'), old = [...box.querySelectorAll('input')].map(i => i.value);
   box.innerHTML = '';
   for (let i = 0; i < n; i++) {
+    const wrap = document.createElement('div'); wrap.className = 'pn';
     const inp = document.createElement('input');
     inp.placeholder = 'Имя игрока ' + (i + 1); inp.maxLength = 12; inp.value = old[i] || '';
-    box.appendChild(inp);
+    wrap.appendChild(inp);
+    const lab = document.createElement('div'); lab.className = 'hint'; lab.textContent = 'Выбери героя:'; wrap.appendChild(lab);
+    const row = document.createElement('div'); row.className = 'heroes';
+    HEROES.forEach((h, hi) => {
+      const bt = document.createElement('button');
+      bt.type = 'button'; bt.className = 'hero' + (pref[i] === hi ? ' sel' : '');
+      bt.innerHTML = Art.hero(hi, '56px') + '<span>' + Art.HEROES[hi].name + '</span>';
+      bt.title = Art.HEROES[hi].title + ': ' + Art.HEROES[hi].motto;
+      bt.disabled = pref.slice(0, n).some((x, j) => j !== i && x === hi);
+      bt.onclick = () => { pref[i] = hi; renderNames(); };
+      row.appendChild(bt);
+    });
+    wrap.appendChild(row); box.appendChild(wrap);
   }
 }
 function getNames() {
@@ -31,6 +45,7 @@ function getNames() {
   if (v.some(x => !x)) { status('Впиши имена всех игроков'); return null; }
   return v;
 }
+function getHeroes() { return pref.slice(0, +$('#cnt').value); }
 $('#cnt').onchange = renderNames; renderNames();
 const q = new URLSearchParams(location.search).get('room');
 if (q) $('#code').value = q.toUpperCase().slice(0, 4);
@@ -44,7 +59,7 @@ $('#create').onclick = () => {
     const code = rnd(4), peer = new Peer(PREFIX + code);
     peer.on('open', () => {
       net.peer = peer; net.code = code;
-      lobby = []; names.forEach(n => addToLobby(n, 'host'));
+      lobby = []; const hs = getHeroes(); names.forEach((n, i) => addToLobby(n, 'host', hs[i]));
       peer.on('connection', c => {
         c.on('data', m => hostMsg(c, m));
         c.on('close', () => hostLeft(c));
@@ -71,7 +86,7 @@ function hostMsg(c, m) {
     }
     const names = (m.names || []).slice(0, 3).map(n => String(n).slice(0, 12));
     if (!names.length || lobby.length + names.length > 4) return sendTo(c, { k: 'err', m: 'В комнате нет места (максимум 4 игрока)' });
-    lobby = lobby.filter(p => p.owner !== owner); names.forEach(n => addToLobby(n, owner));
+    lobby = lobby.filter(p => p.owner !== owner); names.forEach((n, i) => addToLobby(n, owner, (m.heroes || [])[i]));
     broadcastLobby();
   } else if (m.k === 'hero') {
     setHero(c.peer, m.idx, m.hero);
@@ -149,6 +164,19 @@ function botMove(p) {
   if (!Engine.act(s, 'bot', a)) broadcast();
 }
 
+/* ---------- back / leave ---------- */
+function leave() { try { net.peer && net.peer.destroy(); } catch (e) {} location.href = location.pathname; }
+$('#backLobby').onclick = () => {
+  const msg = net.role === 'host' ? 'Закрыть комнату и вернуться в начало? Остальные игроки будут отключены.' : 'Выйти из комнаты и вернуться в начало?';
+  if (confirm(msg)) leave();
+};
+$('#backGame').onclick = () => {
+  const msg = net.role === 'host'
+    ? 'Вы уверены, что хотите прервать текущую игру и вернуться в начало? Игра закончится для всех игроков.'
+    : 'Вы уверены, что хотите прервать текущую игру и выйти в начало?';
+  if (confirm(msg)) leave();
+};
+
 /* ---------- lobby ---------- */
 function showLobby() {
   show('lobby'); $('#lobbyCode').textContent = net.code;
@@ -210,7 +238,7 @@ $('#join').onclick = () => {
       net.peer = peer; net.me = myid; net.code = code;
       const c = peer.connect(PREFIX + code, { reliable: true });
       net.hostConn = c;
-      c.on('open', () => { clearTimeout(timer); c.send({ k: 'join', names }); });
+      c.on('open', () => { clearTimeout(timer); c.send({ k: 'join', names, heroes: getHeroes() }); });
       c.on('data', clientMsg);
       c.on('close', () => { status('Связь с комнатой потеряна. Обнови страницу и войди снова.'); if (state) $('#action').innerHTML = '<div class="msg">⚠️ Связь потеряна. Обнови страницу (F5) и войди тем же кодом.</div>'; });
     });
