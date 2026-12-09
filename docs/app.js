@@ -1,8 +1,9 @@
 (function () {
 'use strict';
 const $ = s => document.querySelector(s);
-const HEROES = [['🧙', '#a78bfa'], ['🧝', '#4ade80'], ['🤴', '#60a5fa'], ['🥷', '#f87171'],
+const HEROES = [['🧙', '#a78bfa'], ['🧝', '#4ade80'], ['🤴', '#60a5fa'], ['🧚', '#f87171'],
   ['🦸', '#fb923c'], ['🧛', '#e879f9'], ['🐱', '#facc15'], ['🦊', '#2dd4bf']];
+window.HERO_EMOJI = HEROES.map(h => h[0]);
 function freeHero() { for (let i = 0; i < HEROES.length; i++) if (!lobby.some(p => p.hero === i)) return i; return 0; }
 function addToLobby(name, owner) { lobby.push({ name, owner, hero: freeHero() }); }
 const PREFIX = 'tlsm-';
@@ -169,7 +170,8 @@ function renderLobby() {
       const row = document.createElement('div'); row.className = 'heroes';
       HEROES.forEach((h, hi) => {
         const b = document.createElement('button');
-        b.textContent = h[0]; b.className = 'hero' + (hi === p.hero ? ' sel' : '');
+        b.innerHTML = Art.hero(hi, '64px') + '<span>' + Art.HEROES[hi].name + '</span>'; b.className = 'hero' + (hi === p.hero ? ' sel' : '');
+        b.title = Art.HEROES[hi].title + ': ' + Art.HEROES[hi].motto;
         b.disabled = hi !== p.hero && lobby.some(q => q.hero === hi);
         b.onclick = () => {
           if (net.role === 'host') setHero(p.owner === 'bot' ? 'host' : 'host', i, hi);
@@ -232,6 +234,15 @@ function dispatch(a) {
   if (net.role === 'host') hostAct('host', a);
   else if (net.hostConn && net.hostConn.open) net.hostConn.send({ k: 'act', a });
 }
+document.addEventListener('click', e => {
+  const hb = e.target.closest('[data-hero]'), ov = $('#heroov');
+  if (hb) {
+    const i = +hb.dataset.hero, inf = Art.HEROES[i];
+    ov.innerHTML = '<div class="cardbig k-hero"><div class="ckind">Герой</div><div class="cart">' + Art.hero(i) + '</div><div class="cname">' + inf.name +
+      '</div><div class="cdet"><b>' + inf.title + '</b><br><i>«' + inf.motto + '»</i></div></div>';
+    ov.hidden = false;
+  } else if (!ov.hidden) ov.hidden = true;
+});
 $('#action').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (b) dispatch(JSON.parse(b.dataset.a));
 });
@@ -271,7 +282,7 @@ function buildBoard() {
     el('rect', { x: i * 3, y: -i * 3, width: 84, height: 118, rx: 10, fill: i === 0 ? '#5b3fa6' : '#4a3390', stroke: '#f5c542', 'stroke-width': 3 }, dk);
   }
   el('rect', { x: 8, y: 8, width: 68, height: 102, rx: 6, fill: 'none', stroke: '#f5c542', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, dk);
-  const dt = el('text', { x: 42, y: 52, class: 'ctext' }, dk); dt.textContent = '🂠'; dt.style.fontSize = '44px';
+  const dt = el('text', { x: 42, y: 52, class: 'ctext' }, dk); dt.textContent = '🎴'; dt.style.fontSize = '44px';
   const dl = el('text', { x: 42, y: 96, class: 'ctext' }, dk); dl.textContent = 'Колода'; dl.style.fontSize = '15px'; dl.style.fill = '#f4efe0';
   el('g', { id: 'toks' }, svg);
   boardBuilt = true;
@@ -311,9 +322,9 @@ function render() {
   renderTokens();
 
   $('#players').innerHTML = s.players.map(q =>
-    '<div class="pl' + (q === p ? ' cur' : '') + '" style="--c:' + q.color + '"><div class="em">' + q.emoji + '</div>' +
+    '<div class="pl' + (q === p ? ' cur' : '') + '" style="--c:' + q.color + '"><div class="em" data-hero="' + HEROES.findIndex(h => h[0] === q.emoji) + '">' + Art.hero(HEROES.findIndex(h => h[0] === q.emoji), '58px') + '</div>' +
     '<div class="nm">' + esc(q.name) + (s.offline.includes(q.owner) ? ' 📴' : '') + '</div>' +
-    '<div class="st">' + '❤️'.repeat(q.hearts) + (q.hearts ? '' : '💔') + ' ⚔️' + q.power + ' 🪙' + q.coins +
+    '<div class="st">' + '❤️'.repeat(q.hearts) + (q.hearts ? '' : '💔') + ' ⚔️' + q.power + ' 💰' + q.coins +
     ' 💎' + q.crystals + '/' + s.goal + (q.luck ? ' 🍀' : '') + (q.shield ? ' 🛡️' + q.shield : '') + '</div></div>').join('');
 
   let h = '', bodyStart = 0;
@@ -323,8 +334,8 @@ function render() {
     h += net.role === 'host' ? '<div class="btns"><button ' + A({ t: 'restart' }) + '>🔄 Играть снова</button></div>' : '<div class="msg wait">Хозяин комнаты может начать новую игру</div>';
   } else {
     h = '<div class="turn" style="color:' + p.color + '">' + p.emoji + ' Ход: ' + esc(p.name) + '</div>';
-    if (s.card) h += '<div class="cardv"><div class="big">' + s.card.emoji + '</div><div><b>' + s.card.name + '</b><br>' +
-      (s.card.k === 'monster' ? 'Сила монстра: ' + s.card.str + '<br>Награда: ' + (s.card.reward === 'crystal' ? '💎' : '🪙') : (s.card.k === 'treasure' ? 'Сокровище' : 'Событие')) + '</div></div>';
+    if (s.card) h += '<div class="cardv"><div class="big" style="width:110px">' + Art.card(s.card) + '</div><div><b>' + s.card.name + '</b><br>' +
+      (s.card.k === 'monster' ? 'Сила монстра: ' + s.card.str + '<br>Награда: ' + (s.card.reward === 'crystal' ? '💎' : '💰') : (s.card.k === 'treasure' ? 'Сокровище' : 'Событие')) + '</div></div>';
     bodyStart = h.length;
     const btn = (label, a, cls) => mine ? '<button class="' + (cls || '') + '" ' + A(a) + '>' + label + '</button>' : '';
     let btns = '';
@@ -357,13 +368,13 @@ function renderCardOverlay(s, p, body) {
   const fresh = key !== lastCardKey; lastCardKey = key;
   const kind = { monster: 'Монстр', treasure: 'Сокровище', event: 'Событие' }[c.k];
   let det = '';
-  if (c.k === 'monster') det = '<div class="cstr">Сила монстра: <b>' + c.str + '</b></div><div>Награда: ' + (c.reward === 'crystal' ? '💎 кристалл' : '🪙 монетка') + '</div>';
+  if (c.k === 'monster') det = '<div class="cstr">Сила монстра: <b>' + c.str + '</b></div><div>Награда: ' + (c.reward === 'crystal' ? '💎 кристалл' : '💰 монетка') + '</div>';
   else det = '<div>' + (s.phase === 'ack' ? esc(s.msg.replace(/^.*?: /, '')) : '') + '</div>';
   const old = ov.querySelector('.cardbig');
   if (!fresh && old) {
     ov.querySelector('.cbody').innerHTML = body; ov.querySelector('.cdet').innerHTML = det; ov.hidden = false; return;
   }
-  ov.innerHTML = '<div class="cwrap"><div class="cardbig k-' + c.k + '"><div class="ckind">' + kind + '</div><div class="cem">' + c.emoji +
+  ov.innerHTML = '<div class="cwrap"><div class="cardbig k-' + c.k + '"><div class="ckind">' + kind + '</div><div class="cart">' + Art.card(c) +
     '</div><div class="cname">' + c.name + '</div><div class="cdet">' + det + '</div></div><div class="cbody">' + body + '</div></div>';
   ov.hidden = false;
 }

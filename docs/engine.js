@@ -36,18 +36,18 @@ function makeDeck() {
   add(3, { k: 'monster', emoji: '👺', name: 'Гоблин', str: 5, reward: 'coin' });
   add(2, { k: 'monster', emoji: '🐺', name: 'Волк', str: 6, reward: 'coin' });
   add(2, { k: 'monster', emoji: '💀', name: 'Скелет', str: 6, reward: 'coin' });
-  add(2, { k: 'monster', emoji: '🧌', name: 'Тролль', str: 7, reward: 'crystal' });
+  add(2, { k: 'monster', emoji: '🐲', name: 'Дракончик', str: 7, reward: 'crystal' });
   add(1, { k: 'monster', emoji: '👹', name: 'Огр', str: 8, reward: 'crystal' });
   add(2, { k: 'treasure', emoji: '⚔️', name: 'Меч', fx: 'sword' });
   add(3, { k: 'treasure', emoji: '🛡️', name: 'Щит', fx: 'shield' });
-  add(3, { k: 'treasure', emoji: '🪙', name: 'Монеты', fx: 'coins', n: 1 });
-  add(2, { k: 'treasure', emoji: '💰', name: 'Много монет', fx: 'coins', n: 2 });
+  add(3, { k: 'treasure', emoji: '💰', name: 'Монеты', fx: 'coins', n: 1 });
+  add(2, { k: 'treasure', emoji: '👑', name: 'Много монет', fx: 'coins', n: 2 });
   add(3, { k: 'treasure', emoji: '💎', name: 'Кристалл', fx: 'crystal' });
   add(2, { k: 'event', emoji: '🏞️', name: 'Ручей', fx: 'heal' });
   add(2, { k: 'event', emoji: '🌫️', name: 'Заблудился', fx: 'skip' });
   add(2, { k: 'event', emoji: '🍄', name: 'Находка в траве', fx: 'coins', n: 1 });
-  add(1, { k: 'event', emoji: '🧙‍♀️', name: 'Ведьма-воровка', fx: 'lose', n: 1 });
-  add(1, { k: 'event', emoji: '🧝‍♂️', name: 'Добрый гном', fx: 'coins', n: 2 });
+  add(1, { k: 'event', emoji: '🧙', name: 'Ведьма-воровка', fx: 'lose', n: 1 });
+  add(1, { k: 'event', emoji: '🧓', name: 'Добрый гном', fx: 'coins', n: 2 });
   return shuffle(D);
 }
 function log(s, m) { s.log.push(m); if (s.log.length > 40) s.log.shift(); }
@@ -68,11 +68,11 @@ function applyCard(s, p, c) {
   switch (c.fx) {
     case 'sword': p.power++; return '+1 к Силе (теперь ' + p.power + ')';
     case 'shield': p.shield++; return 'щит защитит от одной потери сердечка';
-    case 'coins': p.coins += c.n; return '+' + c.n + ' 🪙';
+    case 'coins': p.coins += c.n; return '+' + c.n + ' 💰';
     case 'crystal': p.crystals++; return '+1 кристалл 💎 (' + p.crystals + '/' + s.goal + ')';
     case 'heal': p.hearts = Math.min(MAXH, p.hearts + 1); return '+1 сердечко ❤️';
     case 'skip': p.skip++; return 'пропустишь следующий ход';
-    case 'lose': { const l = Math.min(p.coins, c.n); p.coins -= l; return 'теряешь ' + l + ' 🪙'; }
+    case 'lose': { const l = Math.min(p.coins, c.n); p.coins -= l; return 'теряешь ' + l + ' 💰'; }
   }
   return '';
 }
@@ -80,8 +80,8 @@ function land(s, p) {
   const t = cellType(p.pos);
   if (t === 'tower') { s.winner = p.id; s.phase = 'over'; log(s, '🏆 ' + p.name + ' дошёл до Башни и победил!'); return; }
   if (t === 'shop') {
-    if (p.coins >= 3) { s.phase = 'shop'; s.msg = '🛒 Лавка: отдать 3 🪙 и получить +1 к Силе?'; }
-    else ack(s, '🛒 Лавка: нужно 3 🪙, а у ' + p.name + ' только ' + p.coins);
+    if (p.coins >= 3) { s.phase = 'shop'; s.msg = '🛒 Лавка: отдать 3 💰 и получить +1 к Силе?'; }
+    else ack(s, '🛒 Лавка: нужно 3 💰, а у ' + p.name + ' только ' + p.coins);
     return;
   }
   if (t === 'start') return ack(s, '🚩 Старт. ' + p.name + ' отдыхает.');
@@ -99,7 +99,7 @@ function resolveBattle(s, p) {
   if (total >= c.str) {
     let r;
     if (c.reward === 'crystal') { p.crystals++; r = '+1 кристалл 💎 (' + p.crystals + '/' + s.goal + ')'; }
-    else { p.coins++; r = '+1 🪙'; }
+    else { p.coins++; r = '+1 💰'; }
     return ack(s, '⚔️ ' + p.name + ': ' + s.die + '+' + p.power + '=' + total + ' против ' + c.str + ' — победа! ' + r);
   }
   let t = '⚔️ ' + p.name + ': ' + s.die + '+' + p.power + '=' + total + ' против ' + c.str + ' — поражение. ';
