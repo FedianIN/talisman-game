@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Побег из замка</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="home" class="screen">
+  <div class="box">
+    <h1><img class="ic" src="../art/ic/i_tower.png" alt="" style="width:1.3em;height:1.3em;vertical-align:middle"> Побег из замка</h1>
+    <p class="sub">Замок полон монстров. Найди Ключ и Кристалл силы и открой Врата Башни!</p>
+
+    <h3>Кто играет за этим компьютером?</h3>
+    <div class="row">
+      <label>Игроков здесь:
+        <select id="cnt"><option>1</option><option>2</option><option>3</option></select>
+      </label>
+    </div>
+    <div id="names"></div>
+
+    <div class="cols">
+      <div>
+        <h3>Создать комнату</h3>
+        <p class="hint">Получишь код — отправь его тем, кто играет с другого компьютера.</p>
+        <button class="big" id="create">Создать комнату</button>
+      </div>
+      <div>
+        <h3>Войти в комнату</h3>
+        <input id="code" maxlength="4" placeholder="КОД" autocomplete="off">
+        <button class="big" id="join">Войти</button>
+      </div>
+    </div>
+    <p id="status" class="status"></p>
+    <p class="hint" style="text-align:center"><a href="../" style="color:#f5c542">← Другая игра: Талисман</a></p>
+  </div>
+</section>
+
+<section id="lobby" class="screen" hidden>
+  <div class="box">
+    <button class="alt" id="backLobby" style="float:left;font-size:15px;padding:6px 12px">← Назад</button>
+    <h1>Комната</h1>
+    <div class="code" id="lobbyCode"></div>
+    <p class="hint" id="lobbyLink"></p>
+    <h3>Игроки (от 2 до 5)</h3>
+    <p class="hint">Нажми на героя под своим именем, чтобы выбрать персонажа.</p>
+    <ul id="lobbyList" class="plist"></ul>
+    <div id="hostCtl"><button class="big" id="start">Начать игру</button></div>
+    <p id="clientWait" class="hint" hidden>Ждём, пока хозяин комнаты начнёт игру…</p>
+    <p id="status2" class="status"></p>
+  </div>
+</section>
+
+<section id="game" class="screen" hidden>
+  <div class="layout">
+    <div class="boardwrap"><div id="board"></div></div>
+    <aside>
+      <div style="display:flex;gap:8px"><button class="alt" id="backGame" style="font-size:15px;padding:6px 12px">В начало</button><button class="alt" id="sndBtn" style="font-size:15px;padding:6px 12px" title="Звук"></button></div>
+      <div id="players"></div>
+      <div id="action"></div>
+      <details id="rules"><summary>Правила</summary>
+        <p><b>Цель:</b> найти Ключ и Кристалл силы и принести их на клетки Врат Башни (справа вверху), потом нажать «Уехать». Предметы могут нести разные игроки, главное, чтобы оба оказались на Вратах.</p>
+        <p><b>Ход:</b> крути вертушку, цифра — сколько клеток пройти (можно меньше). Ходить можно по прямой, не по диагонали, сквозь стены нельзя: заходи в двери и окна. Закрытая карта на пути — остановись и открой её.</p>
+        <p><b>Бой:</b> монстр нападает сразу. Шпаги убивают, если у тебя кинжал, топор или арбалет. Прицел убивает, если у тебя лук, посох или палочка. Зубы — минус одна жизнь. Бегущий человечек — убегаешь. Если нужного оружия нет, вертушку крутят снова. Огненный шар убивает любого монстра, кроме Огра. Огра убивает только Волшебный Меч.</p>
+        <p><b>Баррикада:</b> пройдя через дверь или окно, закрой его баррикадой. Пробить её можно, встав рядом: оружием по вертушке или огненным шаром.</p>
+        <p><b>Если тебя съели,</b> вещи остаются на клетке, а ты играешь за монстров: двигаешь открытых монстров и нападаешь на живых.</p>
+        <p><b>Друзья:</b> если игроков меньше пяти, в замке спрятаны жетоны героев. Найденный друг заменит тебя, когда съедят.</p>
+        <p><b>Передача:</b> в конце хода, стоя рядом, можно отдать друг другу вещи.</p>
+      </details>
+      <div id="log"></div>
+    </aside>
+  </div>
+</section>
+
+<div id="cardov" hidden></div>
+<div id="fxlayer"></div>
+<div id="heroov" hidden title="Нажми, чтобы закрыть"></div>
+<script src="../peerjs.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
