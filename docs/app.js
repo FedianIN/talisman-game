@@ -266,12 +266,11 @@ document.addEventListener('click', e => {
   const hb = e.target.closest('[data-hero]'), ov = $('#heroov');
   if (hb) {
     const i = +hb.dataset.hero, inf = Art.HEROES[i];
-    ov.innerHTML = '<div class="cardbig k-hero"><div class="ckind">Герой</div><div class="cart">' + Art.hero(i) + '</div><div class="cname">' + inf.name +
-      '</div><div class="cdet"><b>' + inf.title + '</b><br><i>«' + inf.motto + '»</i></div></div>';
+    ov.innerHTML = gcard('hero', Art.hero(i), inf.name, 'ГЕРОЙ', '', '<b>' + inf.title + '</b><br><i>«' + inf.motto + '»</i>');
     ov.hidden = false;
   } else if (!ov.hidden) ov.hidden = true;
 });
-$('#action').addEventListener('click', e => {
+for (const sel of ['#action', '#cardov']) $(sel).addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (b) dispatch(JSON.parse(b.dataset.a));
 });
 
@@ -291,8 +290,12 @@ function posOf(n) {
 const ICON = { card: '❓', shop: '🛒', clinic: '🏥', start: '🚩' };
 function buildBoard() {
   const svg = $('#board'); svg.innerHTML = '';
-  el('circle', { cx: 350, cy: 350, r: 275, fill: 'none', stroke: '#c9a45c', 'stroke-width': 16 }, svg);
-  el('line', { x1: 350, y1: 75, x2: 350, y2: 350, stroke: '#c9a45c', 'stroke-width': 16 }, svg);
+  el('image', { href: 'art/board.jpg', x: 0, y: 0, width: 700, height: 700, preserveAspectRatio: 'xMidYMid slice' }, svg);
+  el('rect', { width: 700, height: 700, fill: '#000', opacity: .12 }, svg);
+  el('circle', { cx: 350, cy: 350, r: 275, fill: 'none', stroke: '#3b2a10', 'stroke-width': 22, opacity: .55 }, svg);
+  el('circle', { cx: 350, cy: 350, r: 275, fill: 'none', stroke: '#d9b872', 'stroke-width': 16 }, svg);
+  el('line', { x1: 350, y1: 75, x2: 350, y2: 350, stroke: '#3b2a10', 'stroke-width': 22, opacity: .55 }, svg);
+  el('line', { x1: 350, y1: 75, x2: 350, y2: 350, stroke: '#d9b872', 'stroke-width': 16 }, svg);
   for (let n = 0; n < 28; n++) {
     const [x, y] = posOf(n), t = Engine.cellType(n), g = el('g', {}, svg);
     const tower = n === 27;
@@ -336,6 +339,8 @@ function renderTokens() {
 
 /* ---------- render ---------- */
 const FACES = '⚀⚁⚂⚃⚄⚅';
+const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+function dieHtml(n) { let p = ''; for (let i = 1; i <= 9; i++) p += '<i' + (PIPS[n].includes(i) ? ' class="on"' : '') + '></i>'; return '<div class="die"><div class="dface">' + p + '</div></div>'; }
 const A = o => "data-a='" + JSON.stringify(o) + "'";
 function render() {
   if (!state) return;
@@ -352,8 +357,8 @@ function render() {
   $('#players').innerHTML = s.players.map(q =>
     '<div class="pl' + (q === p ? ' cur' : '') + '" style="--c:' + q.color + '"><div class="em" data-hero="' + HEROES.findIndex(h => h[0] === q.emoji) + '">' + Art.hero(HEROES.findIndex(h => h[0] === q.emoji), '58px') + '</div>' +
     '<div class="nm">' + esc(q.name) + (s.offline.includes(q.owner) ? ' 📴' : '') + '</div>' +
-    '<div class="st">' + '❤️'.repeat(q.hearts) + (q.hearts ? '' : '💔') + ' ⚔️' + q.power + ' 💰' + q.coins +
-    ' 💎' + q.crystals + '/' + s.goal + (q.luck ? ' 🍀' : '') + (q.shield ? ' 🛡️' + q.shield : '') + '</div></div>').join('');
+    '<div class="st">' + '<span class="chip">❤️ ' + q.hearts + '</span><span class="chip">⚔️ ' + q.power + '</span><span class="chip">💰 ' + q.coins +
+    '</span><span class="chip">💎 ' + q.crystals + '/' + s.goal + '</span>' + (q.luck ? '<span class="chip">🍀</span>' : '') + (q.shield ? '<span class="chip">🛡️ ' + q.shield + '</span>' : '') + '</div></div>').join('');
 
   let h = '', bodyStart = 0;
   if (s.phase === 'over') {
@@ -371,10 +376,10 @@ function render() {
       case 'roll': h += mine ? '' : '<div class="msg wait">Ждём бросок…</div>'; btns = btn('🎲 Бросить кубик', { t: 'roll' }); break;
       case 'battle': h += '<div class="msg">Бой! Кубик + Сила ' + p.power + ' должны быть не меньше ' + s.card.str + '</div>'; btns = btn('⚔️ Бросить кубик в бою', { t: 'roll' }); break;
       case 'review':
-        h += '<div class="die">' + FACES[s.die - 1] + '</div>';
+        h += dieHtml(s.die);
         h += '<div class="msg" style="text-align:center">' + (s.purpose === 'battle'
-          ? s.die + ' + ' + p.power + ' = <b>' + (s.die + p.power) + '</b> против ' + s.card.str
-          : 'Выпало <b>' + s.die + '</b>') + '</div>';
+          ? '<span class="num">' + s.die + '</span> + <span class="num">' + p.power + '</span> = <span class="num big">' + (s.die + p.power) + '</span> против <span class="num">' + s.card.str + '</span>'
+          : 'Выпало <span class="num big">' + s.die + '</span>') + '</div>';
         btns = btn('✅ Принять', { t: 'accept' }) + (p.luck ? btn('🍀 Перебросить (жетон удачи)', { t: 'luck' }, 'alt') : '');
         break;
       case 'choose': h += '<div class="msg">' + (mine ? '👆 Выбери мигающую клетку на поле (идти ' + s.die + ')' : 'Выбирает, куда идти (' + s.die + ')…') + '</div>'; break;
@@ -389,21 +394,26 @@ function render() {
   $('#log').innerHTML = s.log.slice(-12).reverse().map(l => '<div>' + esc(l) + '</div>').join('');
 }
 let lastCardKey = null;
+function gcard(kind, artHtml, name, typeTxt, badge, textHtml) {
+  return '<div class="gcard k-' + kind + '"><div class="garch">' + artHtml +
+    '<div class="gname">' + name + '<small>— ' + typeTxt + ' —</small></div></div>' + (badge ? '<div class="gbadge">' + badge + '</div>' : '') +
+    '<div class="gtext">' + textHtml + '</div></div>';
+}
 function renderCardOverlay(s, p, body) {
   const ov = $('#cardov');
   if (!s.card || !body) { ov.hidden = true; ov.innerHTML = ''; lastCardKey = null; return; }
   const c = s.card, key = s.turn + '|' + s.discard.length + '|' + c.name;
   const fresh = key !== lastCardKey; lastCardKey = key;
-  const kind = { monster: 'Монстр', treasure: 'Сокровище', event: 'Событие' }[c.k];
-  let det = '';
-  if (c.k === 'monster') det = '<div class="cstr">Сила монстра: <b>' + c.str + '</b></div><div>Награда: ' + (c.reward === 'crystal' ? '💎 кристалл' : '💰 монетка') + '</div>';
-  else det = '<div>' + (s.phase === 'ack' ? esc(s.msg.replace(/^.*?: /, '')) : '') + '</div>';
-  const old = ov.querySelector('.cardbig');
-  if (!fresh && old) {
-    ov.querySelector('.cbody').innerHTML = body; ov.querySelector('.cdet').innerHTML = det; ov.hidden = false; return;
+  const kind = { monster: 'МОНСТР', treasure: 'СОКРОВИЩЕ', event: 'СОБЫТИЕ' }[c.k];
+  let badge = '', txt = esc(Art.TEXT[c.name] || '');
+  if (c.k === 'monster') {
+    badge = '<span class="bl">СИЛА</span><span class="bn">' + c.str + '</span>';
+    txt += '<br>Победа: кубик + Сила ≥ <span class="num">' + c.str + '</span><br>Награда: ' + (c.reward === 'crystal' ? '💎 кристалл' : '💰 монетка');
+  } else {
+    const e = Art.EFFECT[c.name]; if (e) badge = '<span class="bn">' + e[0] + '</span><span class="bl">' + e[1] + '</span>';
   }
-  ov.innerHTML = '<div class="cwrap"><div class="cardbig k-' + c.k + '"><div class="ckind">' + kind + '</div><div class="cart">' + Art.card(c) +
-    '</div><div class="cname">' + c.name + '</div><div class="cdet">' + det + '</div></div><div class="cbody">' + body + '</div></div>';
+  if (!fresh && ov.querySelector('.gcard')) { ov.querySelector('.cbody').innerHTML = body; ov.hidden = false; return; }
+  ov.innerHTML = '<div class="cwrap"><div class="fly">' + gcard(c.k, Art.card(c), c.name, kind, badge, txt) + '</div><div class="cbody">' + body + '</div></div>';
   ov.hidden = false;
 }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }

@@ -79,7 +79,27 @@ function scene(theme, emoji, extra, size) {
   d += '<text x="100" y="82" font-size="82" text-anchor="middle" dominant-baseline="central" style="filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))">' + emoji + '</text>';
   return '<svg viewBox="0 0 200 150" class="art" style="width:' + (size || '100%') + '" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient></defs><rect width="200" height="150" fill="url(#' + id + ')"/>' + d + '</svg>';
 }
-function card(c, size) { const a = CARDS[c.name] || ['meadow', []]; return scene(a[0], c.emoji, a[1], size); }
-function hero(i, size) { const h = HEROES[i]; return scene(h.theme, root.HERO_EMOJI[i], h.extra, size); }
-root.Art = { card, hero, HEROES };
+const CARD_FILES = { 'Крыса': 'c_krysa', 'Гоблин': 'c_goblin', 'Волк': 'c_volk', 'Скелет': 'c_skelet', 'Дракончик': 'c_drakonchik', 'Огр': 'c_ogr',
+  'Меч': 'c_mech', 'Щит': 'c_shchit', 'Монеты': 'c_monety', 'Много монет': 'c_mnogo', 'Кристалл': 'c_kristall', 'Ручей': 'c_ruchey',
+  'Заблудился': 'c_zabludilsya', 'Находка в траве': 'c_nahodka', 'Ведьма-воровка': 'c_vedma', 'Добрый гном': 'c_gnom' };
+const HERO_FILES = ['h_volshebnik', 'h_elf', 'h_rycar', 'h_feya', 'h_geroy', 'h_vampir', 'h_koshka', 'h_lisa'];
+// описание и значок-число для крупной карты
+const TEXT = {
+  'Крыса': 'Огромная крыса грызёт всё подряд.', 'Гоблин': 'Хитрый гоблин прячется в лесу.', 'Волк': 'Серый волк охраняет эти места.',
+  'Скелет': 'Старый воин не хочет упокоиться.', 'Дракончик': 'Огнедышащий хранитель сокровищ.', 'Огр': 'Огромный и очень сильный. Берегись дубины!',
+  'Меч': 'Острый волшебный клинок.', 'Щит': 'Крепкий щит спасает от одной потери ❤️.', 'Монеты': 'Горстка блестящих монет.',
+  'Много монет': 'Полный сундук сокровищ!', 'Кристалл': 'Светящийся кристалл. Нужен для победы!', 'Ручей': 'Чистая вода лечит усталость.',
+  'Заблудился': 'Туман сгустился — ты потерял тропу.', 'Находка в траве': 'Под грибом блестит монетка.',
+  'Ведьма-воровка': 'Ведьма стащила твою монетку.', 'Добрый гном': 'Гном делится золотом с путником.'
+};
+const EFFECT = {
+  'Меч': ['+1', 'Сила'], 'Щит': ['🛡️', 'защита'], 'Монеты': ['+1', '💰'], 'Много монет': ['+2', '💰'], 'Кристалл': ['+1', '💎'],
+  'Ручей': ['+1', '❤️'], 'Заблудился': ['⏭️', 'пропуск'], 'Находка в траве': ['+1', '💰'], 'Ведьма-воровка': ['−1', '💰'], 'Добрый гном': ['+2', '💰']
+};
+function wrap(file, svg, size) {
+  return '<div class="aw" style="width:' + (size || '100%') + '">' + svg + '<img src="art/' + file + '.jpg" alt="" onerror="this.remove()"></div>';
+}
+function card(c, size) { const a = CARDS[c.name] || ['meadow', []]; return wrap(CARD_FILES[c.name] || 'x', scene(a[0], c.emoji, a[1], '100%'), size); }
+function hero(i, size) { const h = HEROES[i]; return wrap(HERO_FILES[i], scene(h.theme, root.HERO_EMOJI[i], h.extra, '100%'), size); }
+root.Art = { card, hero, HEROES, TEXT, EFFECT };
 })(window);
