@@ -245,9 +245,9 @@ function renderBoard(s, mine) {
   for (let i = 0; i < E.N; i++) {
     const k = E.kindAt(i), cls = ['cl', KIND[k]];
     if (k === 'T') cls.push(i === 10 ? 'l' : 'r');
-    if (s.down[i]) cls.push('down');
     if (hl.has(i)) cls.push('hl');
     let inner = '', title = '';
+    if (s.down[i]) inner += '<div class="cd" style="transform:rotate(' + ((i * 37) % 9 - 4) + 'deg)"></div>';
     if (s.boards.includes(i)) inner += '<div class="brd"></div>';
     const m = s.mons.find(x => x.cell === i);
     if (m) { const d = E.MON[m.k]; inner += '<div class="mon' + (d.boss ? ' boss' : '') + (s.gsel === m.id ? ' sel' : '') + '" style="background-image:url(' + d.art + ')"></div>'; title = d.name; }
