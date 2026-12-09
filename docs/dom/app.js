@@ -274,8 +274,8 @@ function renderBoard(s, mine) {
     if (E.isPath(i)) cls.push('path');
     if (hl.has(i)) cls.push('hl');
     let inner = '', title = '';
-    if (s.decor && s.decor[i] && !s.down[i]) inner += '<div class="dec ' + s.decor[i] + '" style="background-image:url(img/' + (s.decor[i] === 'rug' ? 'd_rug' : 'd_' + s.decor[i]) + '.png?v=20261209f)"></div>';
-    if (s.down[i]) inner += '<div class="cd" style="background-image:url(img/' + ['o_chest', 'o_crate', 'o_barrel', 'o_pot', 'o_chest2'][s.down[i].v | 0] + '.png?v=20261209f)"></div>';
+    if (s.decor && s.decor[i] && !s.down[i]) inner += '<div class="dec ' + s.decor[i] + '" style="background-image:url(img/' + (s.decor[i] === 'rug' ? 'd_rug' : 'd_' + s.decor[i]) + '.png?v=20261209g)"></div>';
+    if (s.down[i]) inner += '<div class="cd" style="background-image:url(img/' + ['o_chest', 'o_crate', 'o_barrel', 'o_pot', 'o_chest2'][s.down[i].v | 0] + '.png?v=20261209g)"></div>';
     if (s.boards.includes(i)) inner += '<div class="brd"></div>';
     const m = s.mons.find(x => x.cell === i);
     if (m) { const d = E.MON[m.k]; inner += '<div class="mon' + (d.boss ? ' boss' : '') + (s.gsel === m.id ? ' sel' : '') + '" style="background-image:url(' + d.art + ')"></div>'; title = d.name; }
