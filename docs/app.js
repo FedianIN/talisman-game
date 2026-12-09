@@ -93,6 +93,47 @@ function broadcast() {
   state.ver++;
   net.conns.forEach(c => sendTo(c, { k: 'state', s: state }));
   render();
+  botSchedule();
+}
+
+/* ---------- computer players ---------- */
+const BOT_NAMES = ['Робот', 'Гном', 'Дракончик'];
+let botTimer = null;
+function botSchedule() {
+  clearTimeout(botTimer);
+  if (!state || state.phase === 'over') return;
+  const p = state.players[state.turn];
+  if (p.owner !== 'bot') return;
+  const ver = state.ver;
+  botTimer = setTimeout(() => { if (state.ver === ver) botMove(p); }, state.phase === 'ack' ? 2200 : 1300);
+}
+function distTower(n) { return n >= 24 ? 27 - n : Math.min(n, 24 - n) + 4; }
+function botMove(p) {
+  const s = state; let a;
+  switch (s.phase) {
+    case 'roll': case 'battle': a = { t: 'roll' }; break;
+    case 'review': {
+      let bad;
+      if (s.purpose === 'battle') bad = s.die + p.power < s.card.str && s.die + p.power >= s.card.str - 4 && s.die <= 3;
+      else bad = s.die <= 2;
+      a = p.luck && bad ? { t: 'luck' } : { t: 'accept' }; break;
+    }
+    case 'choose': {
+      const keys = Object.keys(s.opts).map(Number);
+      let pick;
+      if (p.crystals >= s.goal) pick = keys.reduce((b, k) => distTower(k) < distTower(b) ? k : b);
+      else {
+        const shop = p.coins >= 3 && keys.find(k => Engine.cellType(k) === 'shop');
+        const clinic = p.hearts <= 1 && keys.find(k => Engine.cellType(k) === 'clinic');
+        pick = shop !== undefined && shop !== false ? shop : (clinic !== undefined && clinic !== false ? clinic : keys[Math.floor(Math.random() * keys.length)]);
+      }
+      a = { t: 'move', dest: pick }; break;
+    }
+    case 'shop': a = { t: 'buy' }; break;
+    case 'ack': a = { t: 'ok' }; break;
+    default: return;
+  }
+  if (!Engine.act(s, 'bot', a)) broadcast();
 }
 
 /* ---------- lobby ---------- */
@@ -107,12 +148,22 @@ function renderLobby() {
   const ul = $('#lobbyList'); ul.innerHTML = '';
   lobby.forEach((p, i) => {
     const li = document.createElement('li');
-    li.textContent = HEROES[i][0] + ' ' + p.name + (p.owner === net.me ? ' (этот компьютер)' : '');
+    li.textContent = HEROES[i][0] + ' ' + p.name + (p.owner === 'bot' ? ' 🤖 (компьютер)' : p.owner === net.me ? ' (этот компьютер)' : '');
+    if (p.owner === 'bot' && net.role === 'host') {
+      const x = document.createElement('button'); x.textContent = '✖'; x.className = 'alt'; x.style.cssText = 'float:right;padding:2px 10px;font-size:14px';
+      x.onclick = () => { lobby.splice(i, 1); broadcastLobby(); }; li.appendChild(x);
+    }
     ul.appendChild(li);
   });
+  const ab = $('#addBot'); ab.disabled = lobby.length >= 4; ab.style.opacity = lobby.length >= 4 ? .5 : 1;
   const b = $('#start'); b.disabled = lobby.length < 2; b.style.opacity = lobby.length < 2 ? .5 : 1;
   b.textContent = lobby.length < 2 ? 'Нужно минимум 2 игрока' : '▶️ Начать игру';
 }
+$('#addBot').onclick = () => {
+  if (lobby.length >= 4) return;
+  const used = lobby.filter(p => p.owner === 'bot').length;
+  lobby.push({ name: BOT_NAMES[used % 3], owner: 'bot' }); broadcastLobby();
+};
 $('#start').onclick = () => { if (lobby.length >= 2) startGame(); };
 
 /* ---------- client ---------- */
