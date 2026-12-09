@@ -56,14 +56,14 @@ function newGame(list, goal) {
     players: list.map((p, i) => ({ id: i, name: p.name, emoji: p.emoji, color: p.color, owner: p.owner,
       pos: START, power: 2, hearts: 3, coins: 0, crystals: 0, luck: 1, shield: 0, skip: 0, clinic: false, trail: [START] })),
     turn: 0, phase: 'roll', goal: goal || 3, deck: makeDeck(), discard: [], card: null,
-    die: 0, purpose: null, opts: null, msg: '', log: ['Игра началась!'], winner: null, offline: [], ver: 0
+    die: 0, fx: null, purpose: null, opts: null, msg: '', log: ['Игра началась!'], winner: null, offline: [], ver: 0
   };
 }
 function draw(s) {
   if (!s.deck.length) { s.deck = shuffle(s.discard); s.discard = []; }
   const c = s.deck.pop(); s.discard.push(c); return c;
 }
-function ack(s, msg) { s.phase = 'ack'; s.msg = msg; log(s, msg); }
+function ack(s, msg, fx) { s.phase = 'ack'; s.msg = msg; s.fx = fx || 'info'; log(s, msg); }
 function applyCard(s, p, c) {
   switch (c.fx) {
     case 'sword': p.power++; return '+1 к Силе (теперь ' + p.power + ')';
@@ -81,14 +81,14 @@ function land(s, p) {
   if (t === 'tower') { s.winner = p.id; s.phase = 'over'; log(s, '🏆 ' + p.name + ' дошёл до Башни и победил!'); return; }
   if (t === 'shop') {
     if (p.coins >= 3) { s.phase = 'shop'; s.msg = '🛒 Лавка: отдать 3 💰 и получить +1 к Силе?'; }
-    else ack(s, '🛒 Лавка: нужно 3 💰, а у ' + p.name + ' только ' + p.coins);
+    else ack(s, '🛒 Лавка: нужно 3 💰, а у ' + p.name + ' только ' + p.coins, 'bad');
     return;
   }
-  if (t === 'start') return ack(s, '🚩 Старт. ' + p.name + ' отдыхает.');
-  if (t === 'clinic') { p.hearts = Math.min(MAXH, p.hearts + 1); return ack(s, '🏥 Лечебница: ' + p.name + ' отдохнул, +1 ❤️ (карта не берётся)'); }
+  if (t === 'start') return ack(s, '🚩 Старт. ' + p.name + ' отдыхает.', 'info');
+  if (t === 'clinic') { p.hearts = Math.min(MAXH, p.hearts + 1); return ack(s, '🏥 Лечебница: ' + p.name + ' отдохнул, +1 ❤️ (карта не берётся)', 'good'); }
   const c = draw(s); s.card = c;
   if (c.k === 'monster') { s.phase = 'battle'; s.msg = ''; log(s, p.name + ' встретил: ' + c.emoji + ' ' + c.name + ' (сила ' + c.str + ')'); return; }
-  ack(s, c.emoji + ' ' + c.name + ': ' + p.name + ' — ' + applyCard(s, p, c));
+  ack(s, c.emoji + ' ' + c.name + ': ' + p.name + ' — ' + applyCard(s, p, c), (c.fx === 'skip' || c.fx === 'lose') ? 'bad' : 'good');
 }
 function doMove(s, p, dest) {
   p.trail = s.opts[dest]; p.pos = Number(dest); s.opts = null;
@@ -100,7 +100,7 @@ function resolveBattle(s, p) {
     let r;
     if (c.reward === 'crystal') { p.crystals++; r = '+1 кристалл 💎 (' + p.crystals + '/' + s.goal + ')'; }
     else { p.coins++; r = '+1 💰'; }
-    return ack(s, '⚔️ ' + p.name + ': ' + s.die + '+' + p.power + '=' + total + ' против ' + c.str + ' — победа! ' + r);
+    return ack(s, '⚔️ ' + p.name + ': ' + s.die + '+' + p.power + '=' + total + ' против ' + c.str + ' — победа! ' + r, 'win');
   }
   let t = '⚔️ ' + p.name + ': ' + s.die + '+' + p.power + '=' + total + ' против ' + c.str + ' — поражение. ';
   if (p.shield > 0) { p.shield--; t += 'Щит спас сердечко. '; } else { p.hearts--; t += '−1 ❤️. '; }
@@ -110,10 +110,10 @@ function resolveBattle(s, p) {
   } else {
     p.pos = p.trail[Math.max(0, p.trail.length - 3)]; p.trail = [p.pos]; t += 'Отступает на 2 клетки.';
   }
-  ack(s, t);
+  ack(s, t, 'lose');
 }
 function endTurn(s) {
-  s.card = null; s.msg = '';
+  s.card = null; s.msg = ''; s.fx = null;
   const n = s.players.length;
   for (let i = 0; i < n; i++) {
     s.turn = (s.turn + 1) % n;
@@ -123,7 +123,7 @@ function endTurn(s) {
       p.skip--;
       let m = '⏭️ ' + p.name + ' пропускает ход.';
       if (p.clinic) { p.clinic = false; p.hearts = 3; m += ' Выздоровел: 3 ❤️'; }
-      ack(s, m); return;
+      ack(s, m, 'bad'); return;
     }
     s.phase = 'roll'; return;
   }
@@ -153,7 +153,7 @@ function act(s, owner, a) {
       if (a.t !== 'move' || !s.opts || !(String(a.dest) in s.opts)) return 'bad';
       doMove(s, p, String(a.dest)); return null;
     case 'shop':
-      if (a.t === 'buy' && p.coins >= 3) { p.coins -= 3; p.power++; ack(s, '🛒 ' + p.name + ' купил +1 к Силе (теперь ' + p.power + ')'); return null; }
+      if (a.t === 'buy' && p.coins >= 3) { p.coins -= 3; p.power++; ack(s, '🛒 ' + p.name + ' купил +1 к Силе (теперь ' + p.power + ')', 'good'); return null; }
       if (a.t === 'skip') { endTurn(s); return null; }
       return 'bad';
     case 'ack': if (a.t !== 'ok') return 'bad'; endTurn(s); return null;

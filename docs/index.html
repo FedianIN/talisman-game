@@ -63,7 +63,7 @@
   <div class="layout">
     <div class="boardwrap"><svg id="board" viewBox="0 0 700 700"></svg></div>
     <aside>
-      <button class="alt" id="backGame" style="font-size:15px;padding:6px 12px">⌂ В начало</button>
+      <div style="display:flex;gap:8px"><button class="alt" id="backGame" style="font-size:15px;padding:6px 12px">⌂ В начало</button><button class="alt" id="sndBtn" style="font-size:15px;padding:6px 12px" title="Звук"></button></div>
       <div id="players"></div>
       <div id="action"></div>
       <details id="rules"><summary>📖 Правила</summary>
@@ -79,6 +79,7 @@
 </section>
 
 <div id="cardov" hidden></div>
+<div id="fxlayer"></div>
 <div id="heroov" hidden title="Нажми, чтобы закрыть"></div>
 <script src="art.js"></script>
 <script src="peerjs.min.js"></script>

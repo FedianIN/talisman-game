@@ -31,7 +31,7 @@ function renderNames() {
     HEROES.forEach((h, hi) => {
       const bt = document.createElement('button');
       bt.type = 'button'; bt.className = 'hero' + (pref[i] === hi ? ' sel' : '');
-      bt.innerHTML = Art.hero(hi, '56px') + '<span>' + Art.HEROES[hi].name + '</span>';
+      bt.innerHTML = Art.hero(hi, '92px') + '<span>' + Art.HEROES[hi].name + '</span>';
       bt.title = Art.HEROES[hi].title + ': ' + Art.HEROES[hi].motto;
       bt.disabled = pref.slice(0, n).some((x, j) => j !== i && x === hi);
       bt.onclick = () => { pref[i] = hi; renderNames(); };
@@ -198,7 +198,7 @@ function renderLobby() {
       const row = document.createElement('div'); row.className = 'heroes';
       HEROES.forEach((h, hi) => {
         const b = document.createElement('button');
-        b.innerHTML = Art.hero(hi, '64px') + '<span>' + Art.HEROES[hi].name + '</span>'; b.className = 'hero' + (hi === p.hero ? ' sel' : '');
+        b.innerHTML = Art.hero(hi, '96px') + '<span>' + Art.HEROES[hi].name + '</span>'; b.className = 'hero' + (hi === p.hero ? ' sel' : '');
         b.title = Art.HEROES[hi].title + ': ' + Art.HEROES[hi].motto;
         b.disabled = hi !== p.hero && lobby.some(q => q.hero === hi);
         b.onclick = () => {
@@ -357,53 +357,61 @@ function render() {
   renderTokens();
 
   $('#players').innerHTML = ico(s.players.map(q =>
-    '<div class="pl' + (q === p ? ' cur' : '') + '" style="--c:' + q.color + '"><div class="em" data-hero="' + HEROES.findIndex(h => h[0] === q.emoji) + '">' + Art.hero(HEROES.findIndex(h => h[0] === q.emoji), '58px') + '</div>' +
+    '<div class="pl' + (q === p ? ' cur' : '') + '" style="--c:' + q.color + '"><div class="em" data-hero="' + HEROES.findIndex(h => h[0] === q.emoji) + '">' + Art.hero(HEROES.findIndex(h => h[0] === q.emoji), '88px') + '</div>' +
     '<div class="nm">' + esc(q.name) + (s.offline.includes(q.owner) ? ' 📴' : '') + '</div>' +
     '<div class="st">' + '<span class="chip">❤️ ' + q.hearts + '</span><span class="chip">⚔️ ' + q.power + '</span><span class="chip">💰 ' + q.coins +
     '</span><span class="chip">💎 ' + q.crystals + '/' + s.goal + '</span>' + (q.luck ? '<span class="chip">🍀</span>' : '') + (q.shield ? '<span class="chip">🛡️ ' + q.shield + '</span>' : '') + '</div></div>').join(''));
 
-  let h = '', bodyStart = 0;
+  let h = '', side = '', center = '';
+  const hi = HEROES.findIndex(x => x[0] === p.emoji);
   if (s.phase === 'over') {
     const w = s.players[s.winner];
     h = '<div class="win">🏆 ' + w.emoji + ' ' + esc(w.name) + ' победил!</div>';
     h += net.role === 'host' ? '<div class="btns"><button ' + A({ t: 'restart' }) + '>🔄 Играть снова</button></div>' : '<div class="msg wait">Хозяин комнаты может начать новую игру</div>';
+    side = h;
   } else {
-    h = '<div class="turn" style="color:' + p.color + '">' + p.emoji + ' Ход: ' + esc(p.name) + '</div>';
-    if (s.card) h += '<div class="cardv"><div class="big" style="width:110px">' + Art.card(s.card) + '</div><div><b>' + s.card.name + '</b><br>' +
-      (s.card.k === 'monster' ? 'Сила монстра: ' + s.card.str + '<br>Награда: ' + (s.card.reward === 'crystal' ? '💎' : '💰') : (s.card.k === 'treasure' ? 'Сокровище' : 'Событие')) + '</div></div>';
-    bodyStart = h.length;
+    const head = '<div class="turn" style="color:' + p.color + '">' + p.emoji + ' Ход: ' + esc(p.name) + '</div>';
     const btn = (label, a, cls) => mine ? '<button class="' + (cls || '') + '" ' + A(a) + '>' + label + '</button>' : '';
-    let btns = '';
+    let btns = '', body = '';
     switch (s.phase) {
-      case 'roll': h += mine ? '' : '<div class="msg wait">Ждём бросок…</div>'; btns = btn('🎲 Бросить кубик', { t: 'roll' }); break;
-      case 'battle': h += '<div class="msg">Бой! Кубик + Сила ' + p.power + ' должны быть не меньше ' + s.card.str + '</div>'; btns = btn('⚔️ Бросить кубик в бою', { t: 'roll' }); break;
+      case 'roll': btns = btn('🎲 Бросить кубик', { t: 'roll' }); body = mine ? '<div class="msg">Твой ход!</div>' : '<div class="msg wait">Ждём бросок…</div>'; break;
+      case 'battle': body = '<div class="msg">Бой! Кубик + Сила <span class="num">' + p.power + '</span> должны быть не меньше <span class="num">' + s.card.str + '</span></div>'; btns = btn('⚔️ Бросить кубик в бою', { t: 'roll' }); break;
       case 'review':
-        h += dieHtml(s.die);
-        h += '<div class="msg" style="text-align:center">' + (s.purpose === 'battle'
+        body = dieHtml(s.die) + '<div class="msg" style="text-align:center">' + (s.purpose === 'battle'
           ? '<span class="num">' + s.die + '</span> + <span class="num">' + p.power + '</span> = <span class="num big">' + (s.die + p.power) + '</span> против <span class="num">' + s.card.str + '</span>'
           : 'Выпало <span class="num big">' + s.die + '</span>') + '</div>';
         btns = btn('✅ Принять', { t: 'accept' }) + (p.luck ? btn('🍀 Перебросить (жетон удачи)', { t: 'luck' }, 'alt') : '');
         break;
-      case 'choose': h += '<div class="msg">' + (mine ? '👆 Выбери мигающую клетку на поле (идти ' + s.die + ')' : 'Выбирает, куда идти (' + s.die + ')…') + '</div>'; break;
-      case 'shop': h += '<div class="msg">' + s.msg + '</div>'; btns = btn('🛒 Купить', { t: 'buy' }) + btn('Не надо', { t: 'skip' }, 'alt'); break;
-      case 'ack': h += '<div class="msg">' + esc(s.msg) + '</div>'; btns = btn('👌 Дальше', { t: 'ok' }); break;
+      case 'shop': body = '<div class="msg">' + esc(s.msg) + '</div>'; btns = btn('🛒 Купить', { t: 'buy' }) + btn('Не надо', { t: 'skip' }, 'alt'); break;
+      case 'ack': body = '<div class="msg">' + esc(s.msg) + '</div>'; btns = btn('👌 Дальше', { t: 'ok' }); break;
     }
-    if (btns) h += '<div class="btns">' + btns + '</div>';
-    if (!mine && s.phase !== 'roll') h += '<div class="msg wait">Ходит ' + esc(p.name) + '…</div>';
+    if (s.phase === 'choose') {
+      side = head + '<div class="msg">' + (mine ? '👆 Выбери мигающую клетку на поле (идти ' + s.die + ')' : 'Выбирает, куда идти (' + s.die + ')…') + '</div>';
+    } else {
+      side = head + (mine ? '<div class="msg wait">👆 Действие — в центре экрана</div>' : '<div class="msg wait">Ходит ' + esc(p.name) + '…</div>');
+      center = body + (btns ? '<div class="btns">' + btns + '</div>' : '') + (!mine && s.phase !== 'roll' ? '<div class="msg wait">Ходит ' + esc(p.name) + '…</div>' : '');
+    }
   }
-  $('#action').innerHTML = ico(h);
-  renderCardOverlay(s, p, s.phase !== 'over' && s.card ? h.slice(bodyStart) : '');
+  $('#action').innerHTML = ico(side);
+  renderCenter(s, p, center, hi);
+  playFx(s, p);
   $('#log').innerHTML = ico(s.log.slice(-12).reverse().map(l => '<div>' + esc(l) + '</div>').join(''));
 }
-let lastCardKey = null;
+let lastCardKey = null, lastFxKey = null, fxTimer = null, mute = localStorage.getItem('tlsm_mute') === '1';
 function gcard(kind, artHtml, name, typeTxt, badge, textHtml) {
   return '<div class="gcard k-' + kind + '"><div class="garch">' + artHtml +
     '<div class="gname">' + name + '<small>— ' + typeTxt + ' —</small></div></div>' + (badge ? '<div class="gbadge">' + badge + '</div>' : '') +
     '<div class="gtext">' + textHtml + '</div></div>';
 }
-function renderCardOverlay(s, p, body) {
+function renderCenter(s, p, body, hi) {
   const ov = $('#cardov');
-  if (!s.card || !body) { ov.hidden = true; ov.innerHTML = ''; lastCardKey = null; return; }
+  if (!body) { ov.hidden = true; ov.innerHTML = ''; lastCardKey = null; return; }
+  if (!s.card) {
+    lastCardKey = null; ov.classList.add('light');
+    ov.innerHTML = ico('<div class="cwrap"><div class="cpanel"><div class="chead" style="--c:' + p.color + '">' + Art.hero(hi, '84px') + '<div><small>Ход</small><br>' + esc(p.name) + '</div></div>' + body + '</div></div>');
+    ov.hidden = false; return;
+  }
+  ov.classList.remove('light');
   const c = s.card, key = s.turn + '|' + s.discard.length + '|' + c.name;
   const fresh = key !== lastCardKey; lastCardKey = key;
   const kind = { monster: 'МОНСТР', treasure: 'СОКРОВИЩЕ', event: 'СОБЫТИЕ' }[c.k];
@@ -417,6 +425,48 @@ function renderCardOverlay(s, p, body) {
   if (!fresh && ov.querySelector('.gcard')) { ov.querySelector('.cbody').innerHTML = ico(body); ov.hidden = false; return; }
   ov.innerHTML = ico('<div class="cwrap"><div class="fly">' + gcard(c.k, Art.card(c), c.name, kind, badge, txt) + '</div><div class="cbody">' + body + '</div></div>');
   ov.hidden = false;
+}
+/* ---------- effects ---------- */
+function paintSnd() { $('#sndBtn').textContent = mute ? '🔇 Звук выкл' : '🔊 Звук'; }
+$('#sndBtn').onclick = () => { mute = !mute; localStorage.setItem('tlsm_mute', mute ? '1' : '0'); paintSnd(); };
+paintSnd();
+const STAMP = { win: 'ПОБЕДА!', lose: 'ПОРАЖЕНИЕ', good: 'ПОЛУЧИЛОСЬ!', bad: 'НЕ ПОВЕЗЛО' };
+function fxFor(s, p) {
+  if (s.phase === 'review' && s.purpose === 'battle' && s.card) return s.die + p.power >= s.card.str ? { tone: 'win', text: 'ПОПАЛ!' } : { tone: 'lose', text: 'МИМО!' };
+  if (s.phase === 'ack' && s.fx && STAMP[s.fx]) return { tone: s.fx, text: STAMP[s.fx] };
+  return null;
+}
+function sfx(k) {
+  if (mute) return;
+  try {
+    sfx.ctx = sfx.ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const a = sfx.ctx; if (a.state === 'suspended') a.resume();
+    const t = a.currentTime;
+    const n = (f, d, off, ty, v) => { const o = a.createOscillator(), g = a.createGain(); o.type = ty || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(v || .1, t + off); g.gain.exponentialRampToValueAtTime(.001, t + off + d);
+      o.connect(g); g.connect(a.destination); o.start(t + off); o.stop(t + off + d + .02); };
+    if (k === 'roll') for (let i = 0; i < 7; i++) n(250 + Math.random() * 350, .05, i * .07, 'square', .04);
+    else if (k === 'win' || k === 'good') [523, 659, 784, 1047].forEach((f, i) => n(f, .24, i * .09, 'triangle', .13));
+    else if (k === 'lose' || k === 'bad') [330, 262, 196].forEach((f, i) => n(f, .3, i * .15, 'sawtooth', .07));
+  } catch (e) { }
+}
+function playFx(s, p) {
+  const key = s.ver + '|' + s.phase; if (key === lastFxKey) return; lastFxKey = key;
+  const L = $('#fxlayer'); L.innerHTML = '';
+  if (s.phase === 'review') sfx('roll');
+  const f = fxFor(s, p); if (!f) return;
+  const pos = f.tone === 'win' || f.tone === 'good', cls = pos ? 'pos' : 'neg';
+  let h = '<div class="flash ' + cls + '"></div><div class="stamp ' + cls + '">' + f.text + '</div>';
+  const cols = pos ? ['#ffe14d', '#7cfc8a', '#ffffff', '#ffb300'] : ['#ff4d4d', '#8b1a1a', '#666', '#222'];
+  for (let i = 0; i < (pos ? 36 : 24); i++) {
+    const a = Math.random() * 6.283, d = (pos ? 150 : 80) + Math.random() * 230;
+    h += '<i class="pt ' + (pos ? 'up' : 'dn') + '" style="--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d + (pos ? 0 : 140)) +
+      'px;--c:' + cols[i % cols.length] + ';--s:' + (6 + (Math.random() * 9 | 0)) + 'px;animation-delay:' + (Math.random() * .15).toFixed(2) + 's"></i>';
+  }
+  L.innerHTML = h;
+  if (!pos) { const w = document.querySelector('#cardov .cwrap'); if (w) { w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); } }
+  sfx(f.tone);
+  clearTimeout(fxTimer); fxTimer = setTimeout(() => { L.innerHTML = ''; }, 2100);
 }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 })();
