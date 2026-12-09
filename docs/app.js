@@ -266,6 +266,13 @@ function buildBoard() {
       if (c.classList.contains('hl')) dispatch({ t: 'move', dest: n });
     });
   }
+  const dk = el('g', { id: 'deck', transform: 'translate(18,560)' }, svg);
+  for (let i = 3; i >= 0; i--) {
+    el('rect', { x: i * 3, y: -i * 3, width: 84, height: 118, rx: 10, fill: i === 0 ? '#5b3fa6' : '#4a3390', stroke: '#f5c542', 'stroke-width': 3 }, dk);
+  }
+  el('rect', { x: 8, y: 8, width: 68, height: 102, rx: 6, fill: 'none', stroke: '#f5c542', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, dk);
+  const dt = el('text', { x: 42, y: 52, class: 'ctext' }, dk); dt.textContent = '🂠'; dt.style.fontSize = '44px';
+  const dl = el('text', { x: 42, y: 96, class: 'ctext' }, dk); dl.textContent = 'Колода'; dl.style.fontSize = '15px'; dl.style.fill = '#f4efe0';
   el('g', { id: 'toks' }, svg);
   boardBuilt = true;
 }
@@ -309,7 +316,7 @@ function render() {
     '<div class="st">' + '❤️'.repeat(q.hearts) + (q.hearts ? '' : '💔') + ' ⚔️' + q.power + ' 🪙' + q.coins +
     ' 💎' + q.crystals + '/' + s.goal + (q.luck ? ' 🍀' : '') + (q.shield ? ' 🛡️' + q.shield : '') + '</div></div>').join('');
 
-  let h = '';
+  let h = '', bodyStart = 0;
   if (s.phase === 'over') {
     const w = s.players[s.winner];
     h = '<div class="win">🏆 ' + w.emoji + ' ' + esc(w.name) + ' победил!</div>';
@@ -318,6 +325,7 @@ function render() {
     h = '<div class="turn" style="color:' + p.color + '">' + p.emoji + ' Ход: ' + esc(p.name) + '</div>';
     if (s.card) h += '<div class="cardv"><div class="big">' + s.card.emoji + '</div><div><b>' + s.card.name + '</b><br>' +
       (s.card.k === 'monster' ? 'Сила монстра: ' + s.card.str + '<br>Награда: ' + (s.card.reward === 'crystal' ? '💎' : '🪙') : (s.card.k === 'treasure' ? 'Сокровище' : 'Событие')) + '</div></div>';
+    bodyStart = h.length;
     const btn = (label, a, cls) => mine ? '<button class="' + (cls || '') + '" ' + A(a) + '>' + label + '</button>' : '';
     let btns = '';
     switch (s.phase) {
@@ -338,7 +346,26 @@ function render() {
     if (!mine && s.phase !== 'roll') h += '<div class="msg wait">Ходит ' + esc(p.name) + '…</div>';
   }
   $('#action').innerHTML = h;
+  renderCardOverlay(s, p, s.phase !== 'over' && s.card ? h.slice(bodyStart) : '');
   $('#log').innerHTML = s.log.slice(-12).reverse().map(l => '<div>' + esc(l) + '</div>').join('');
+}
+let lastCardKey = null;
+function renderCardOverlay(s, p, body) {
+  const ov = $('#cardov');
+  if (!s.card || !body) { ov.hidden = true; ov.innerHTML = ''; lastCardKey = null; return; }
+  const c = s.card, key = s.turn + '|' + s.discard.length + '|' + c.name;
+  const fresh = key !== lastCardKey; lastCardKey = key;
+  const kind = { monster: 'Монстр', treasure: 'Сокровище', event: 'Событие' }[c.k];
+  let det = '';
+  if (c.k === 'monster') det = '<div class="cstr">Сила монстра: <b>' + c.str + '</b></div><div>Награда: ' + (c.reward === 'crystal' ? '💎 кристалл' : '🪙 монетка') + '</div>';
+  else det = '<div>' + (s.phase === 'ack' ? esc(s.msg.replace(/^.*?: /, '')) : '') + '</div>';
+  const old = ov.querySelector('.cardbig');
+  if (!fresh && old) {
+    ov.querySelector('.cbody').innerHTML = body; ov.querySelector('.cdet').innerHTML = det; ov.hidden = false; return;
+  }
+  ov.innerHTML = '<div class="cwrap"><div class="cardbig k-' + c.k + '"><div class="ckind">' + kind + '</div><div class="cem">' + c.emoji +
+    '</div><div class="cname">' + c.name + '</div><div class="cdet">' + det + '</div></div><div class="cbody">' + body + '</div></div>';
+  ov.hidden = false;
 }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 })();

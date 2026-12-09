@@ -62,3 +62,16 @@ aside{display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:cal
 button.hero{font-size:26px;padding:2px 8px;background:#3d3470;border:3px solid transparent;border-radius:10px}
 button.hero.sel{border-color:#f5c542;background:#6b5fb3}
 button.hero:disabled{opacity:.25;cursor:not-allowed}
+
+#cardov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.55);pointer-events:none}
+.cwrap{display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:auto;max-width:92vw}
+.cardbig{width:min(300px,70vw);background:#f4efe0;color:#2a1a00;border:8px solid #f5c542;border-radius:22px;padding:16px;text-align:center;box-shadow:0 12px 50px #000;animation:fly .9s ease-out}
+.cardbig.k-monster{background:#f7d5d0}.cardbig.k-treasure{background:#fbeeb0}.cardbig.k-event{background:#cfe8f7}
+.ckind{text-transform:uppercase;letter-spacing:2px;font-size:14px;opacity:.7}
+.cem{font-size:110px;line-height:1.1}
+.cname{font-size:30px;font-weight:800}
+.cdet{font-size:18px;margin-top:6px}.cstr{font-size:22px}
+.cbody{background:#2a2250;border:3px solid #f5c542;border-radius:14px;padding:12px;width:min(340px,90vw);color:#f4efe0}
+.cbody .btns{margin-top:6px}
+@keyframes fly{0%{transform:translate(-45vw,38vh) scale(.12) rotate(-25deg) rotateY(180deg);opacity:.4}
+ 70%{transform:translate(0,0) scale(1.08) rotate(4deg) rotateY(0);opacity:1}100%{transform:none}}
